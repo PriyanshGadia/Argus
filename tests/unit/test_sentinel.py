@@ -177,3 +177,46 @@ class TestAIFTaxEngine:
         assert tax_res["stcg_tax"] == Decimal("40000.00")  # 20%
         assert tax_res["total_entity_tax"] == Decimal("430000.00")
         assert tax_res["distributable_income"] == Decimal("770000.00")
+
+
+class TestSentinelRAGCopilot:
+    """Tests for Sentinel Regulatory & Tax RAG Copilot."""
+
+    def test_copilot_high_confidence_retrieval(self) -> None:
+        """Copilot should retrieve SEBI Category III leverage rule and cite section."""
+        from argus_sentinel.rag.copilot import SentinelRAGCopilot
+
+        copilot = SentinelRAGCopilot(confidence_threshold=0.25)
+        ans = copilot.query("What is the maximum leverage limit for Category III AIF?")
+
+        assert ans.is_confident is True
+        assert "SEBI_AIF_CAT3_LEVERAGE" in ans.cited_rules
+        assert len(ans.citations) > 0
+        cit = ans.citations[0]
+        assert cit["rule_id"] == "SEBI_AIF_CAT3_LEVERAGE"
+        assert "Reg 15" in cit["section_ref"]
+        assert "simulation only" in ans.disclaimer.lower()
+
+    def test_copilot_tax_rule_retrieval(self) -> None:
+        """Copilot should retrieve Section 224 pass-through tax status."""
+        from argus_sentinel.rag.copilot import SentinelRAGCopilot
+
+        copilot = SentinelRAGCopilot(confidence_threshold=0.25)
+        ans = copilot.query("Section 224 pass-through status for Category II AIF")
+
+        assert ans.is_confident is True
+        assert "IT_ACT_SEC_224" in ans.cited_rules
+        assert "Section 224" in ans.answer
+
+    def test_copilot_low_confidence_refusal(self) -> None:
+        """Copilot must refuse to answer non-existent or ambiguous queries per AGENTS.md Section 6."""
+        from argus_sentinel.rag.copilot import SentinelRAGCopilot
+
+        copilot = SentinelRAGCopilot(confidence_threshold=0.40)
+        # Obscure/unrelated query
+        ans = copilot.query("What is the quantum mechanics orbit of a lithium atom?")
+
+        assert ans.is_confident is False
+        assert "Refusal to Answer" in ans.answer
+        assert len(ans.cited_rules) == 0
+        assert "simulation only" in ans.disclaimer.lower()

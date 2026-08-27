@@ -13,11 +13,67 @@ Enforces AGENTS.md Prime Directives:
 """
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from enum import StrEnum
 from typing import NamedTuple
 
-from argus_sentinel.compliance.rule_engine import MANDATORY_DISCLAIMER, AIFCategory
+from argus_sentinel.compliance.rule_engine import (
+    MANDATORY_DISCLAIMER,
+    AIFCategory,
+    RegulatoryRule,
+)
+
+TAX_RULES: dict[str, RegulatoryRule] = {
+    "IT_ACT_SEC_224": RegulatoryRule(
+        rule_id="IT_ACT_SEC_224",
+        section_ref="Section 224 (Replacing 115UB of 1961 Act)",
+        source_document="Income-tax Act, 2025",
+        effective_date=date(2026, 4, 1),
+        superseded_by=None,
+        superseded_date=None,
+        text_excerpt=(
+            "Any income accruing or arising to, or received by, a unit holder of an investment fund "
+            "(Category I and II AIF) shall be chargeable to income-tax in the same manner as if it were the "
+            "income accruing or arising to, or received by, such person had the investments been made directly."
+        ),
+        citation_url="https://incometaxindia.gov.in/acts/income-tax-act-2025/sec-224.htm",
+        last_verified_date=date(2026, 8, 15),
+        verified_by="Argus Tax & Structuring Team",
+    ),
+    "IT_ACT_SEC_393": RegulatoryRule(
+        rule_id="IT_ACT_SEC_393",
+        section_ref="Section 393 (Replacing 194LBB of 1961 Act)",
+        source_document="Income-tax Act, 2025",
+        effective_date=date(2026, 4, 1),
+        superseded_by=None,
+        superseded_date=None,
+        text_excerpt=(
+            "The person responsible for making payment of any income to a unit holder of an investment fund "
+            "shall deduct income-tax thereon at the rate of 10% for resident unit holders and 20% for non-resident "
+            "or foreign unit holders at the time of credit or payment."
+        ),
+        citation_url="https://incometaxindia.gov.in/acts/income-tax-act-2025/sec-393.htm",
+        last_verified_date=date(2026, 8, 15),
+        verified_by="Argus Tax & Structuring Team",
+    ),
+    "IT_ACT_CAT3_MMR": RegulatoryRule(
+        rule_id="IT_ACT_CAT3_MMR",
+        section_ref="Section 164(1) Trust Business Income Provisions",
+        source_document="Income-tax Act, 2025",
+        effective_date=date(2026, 4, 1),
+        superseded_by=None,
+        superseded_date=None,
+        text_excerpt=(
+            "In the case of a Category III Alternative Investment Fund established as a determinate trust, "
+            "profits and gains arising from business or derivative (F&O) transactions shall be assessed and taxed "
+            "at the Maximum Marginal Rate (MMR) at the trustee/fund level."
+        ),
+        citation_url="https://incometaxindia.gov.in/acts/income-tax-act-2025/sec-164.htm",
+        last_verified_date=date(2026, 8, 15),
+        verified_by="Argus Tax & Structuring Team",
+    ),
+}
 
 
 class IncomeType(StrEnum):

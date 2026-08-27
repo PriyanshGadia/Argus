@@ -430,3 +430,47 @@ class TestDataIntegrityAudit:
         assert res.status == "PASS"
         assert res.bars_count == 1500
         assert res.split_anomaly_count == 0
+
+
+class TestPointInTimeFeatureStore:
+    """Tests for PointInTimeFeaturePipeline and FeatureStoreRecord."""
+
+    def test_point_in_time_pipeline_compute_and_query(self) -> None:
+        """Pipeline should compute features and strictly respect as_of point-in-time boundaries."""
+        from argus_data.features.store import PointInTimeFeaturePipeline
+
+        # Create synthetic OHLCV data
+        np.random.seed(42)
+        dates = pd.date_range("2024-01-01", periods=300, freq="B", tz="UTC")
+        prices = 100.0 * np.exp(np.cumsum(np.random.normal(0.0005, 0.01, 300)))
+        df_ohlcv = pd.DataFrame(
+            {
+                "open": prices,
+                "high": prices * 1.01,
+                "low": prices * 0.99,
+                "close": prices,
+                "volume": np.random.randint(1000, 100000, 300).astype(float),
+            },
+            index=dates,
+        )
+
+        pipeline = PointInTimeFeaturePipeline(feature_set_name="test_features")
+        records = pipeline.compute_symbol_features(
+            symbol="INFY.NS",
+            df_ohlcv=df_ohlcv,
+            hurst_window=30,
+            sig_window=15,
+            sig_depth=2,
+            ffd_threshold=1e-3,
+        )
+        assert len(records) > 40
+
+        # Query as of date halfway through the series
+        mid_date = dates[180].to_pydatetime()
+        df_as_of = pipeline.query_as_of(symbol="INFY.NS", as_of_date=mid_date, lookback_bars=20)
+
+        assert not df_as_of.empty
+        assert len(df_as_of) <= 20
+        assert df_as_of.index.max() <= mid_date
+        # Check that records after mid_date are excluded (zero lookahead)
+        assert all(t <= mid_date for t in df_as_of.index)
