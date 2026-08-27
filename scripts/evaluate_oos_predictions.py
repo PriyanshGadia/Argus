@@ -38,6 +38,7 @@ def evaluate_predictions_artifact(
         card_file = path / "experiment_card.json"
         cand_file = path / "rsmg_lite_candidate_returns.csv"
         pred_file = path / "rsmg_net_oos_predictions.csv"
+        net_ret_file = path / "rsmg_net_oos_returns.csv"
 
         if card_file.exists():
             with open(card_file, encoding="utf-8") as f:
@@ -60,8 +61,17 @@ def evaluate_predictions_artifact(
             )
             results.append(lite_res)
 
-        # Load and evaluate neural predictions if present
-        if pred_file.exists():
+        # Load and evaluate direct neural returns if present
+        if net_ret_file.exists():
+            net_series_df = pd.read_csv(net_ret_file, index_col=0, parse_dates=True)
+            net_series = net_series_df.iloc[:, 0]
+            net_res = suite.evaluate_returns_series(
+                strategy_name=f"RSMG-Net (Compact GPU Neural Model, N={n_trials})",
+                returns=net_series,
+                n_trials=n_trials,
+            )
+            results.append(net_res)
+        elif pred_file.exists():
             pred_df = pd.read_csv(pred_file)
             if (
                 "timestamp" in pred_df.columns
