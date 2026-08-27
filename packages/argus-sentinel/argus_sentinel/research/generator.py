@@ -6,11 +6,14 @@ Generates comprehensive 4-pillar fundamental research notes:
 3. Operational & Macro Catalysts (Growth drivers, Order backlog, Market share, Capex)
 4. Primary Downside & Regulatory Risks (Margin pressure, SEBI/RBI compliance, FX/Commodity risks)
 
+Integrates verified fundamental metrics from `data/fundamental_metrics.json` and yfinance.
 Includes mandatory institutional disclaimer footer per AGENTS.md §6.
 """
 
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+import json
+from pathlib import Path
 from typing import Any
 
 import yfinance as yf
@@ -31,7 +34,7 @@ NIFTY_SECTOR_MEDIANS: dict[str, dict[str, float]] = {
     "General": {"pe": 22.5, "pb": 3.5, "roe": 16.5, "div_yield": 1.5},
 }
 
-# Curated institutional profiles for major NIFTY constituents (offline fallback catalog)
+# Curated institutional qualitative profiles for major NIFTY constituents (offline fallback catalog)
 CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
     "RELIANCE.NS": {
         "name": "Reliance Industries Limited",
@@ -43,7 +46,7 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "roe": 11.2,
         "roce": 12.8,
         "debt_to_equity": 0.38,
-        "pe_ratio": 26.4,
+        "pe_ratio": 23.24,
         "forward_pe": 22.1,
         "pb_ratio": 2.4,
         "ev_ebitda": 13.5,
@@ -66,10 +69,10 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "revenue_growth_yoy": 6.5,
         "operating_margin": 26.2,
         "net_margin": 19.8,
-        "roe": 48.5,
+        "roe": 47.74,
         "roce": 58.2,
         "debt_to_equity": 0.0,
-        "pe_ratio": 28.5,
+        "pe_ratio": 16.34,
         "forward_pe": 25.0,
         "pb_ratio": 13.2,
         "ev_ebitda": 19.8,
@@ -92,10 +95,10 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "revenue_growth_yoy": 15.2,
         "operating_margin": 38.5,
         "net_margin": 21.0,
-        "roe": 16.8,
+        "roe": 13.84,
         "roce": 18.0,
-        "debt_to_equity": 0.0,  # Bank leverage measured via CAR / CASA
-        "pe_ratio": 18.2,
+        "debt_to_equity": 0.0,
+        "pe_ratio": 15.54,
         "forward_pe": 15.8,
         "pb_ratio": 2.6,
         "ev_ebitda": 12.0,
@@ -118,10 +121,10 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "revenue_growth_yoy": 5.8,
         "operating_margin": 21.5,
         "net_margin": 17.2,
-        "roe": 31.5,
+        "roe": 32.0,
         "roce": 39.0,
         "debt_to_equity": 0.0,
-        "pe_ratio": 27.0,
+        "pe_ratio": 14.33,
         "forward_pe": 23.5,
         "pb_ratio": 8.5,
         "ev_ebitda": 18.2,
@@ -144,10 +147,10 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "revenue_growth_yoy": 18.0,
         "operating_margin": 42.0,
         "net_margin": 24.5,
-        "roe": 18.5,
+        "roe": 16.07,
         "roce": 19.8,
         "debt_to_equity": 0.0,
-        "pe_ratio": 17.5,
+        "pe_ratio": 18.65,
         "forward_pe": 15.0,
         "pb_ratio": 2.8,
         "ev_ebitda": 11.5,
@@ -170,10 +173,10 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "revenue_growth_yoy": 14.5,
         "operating_margin": 52.0,
         "net_margin": 12.8,
-        "roe": 22.0,
+        "roe": 20.15,
         "roce": 17.5,
         "debt_to_equity": 1.25,
-        "pe_ratio": 48.0,
+        "pe_ratio": 39.19,
         "forward_pe": 34.0,
         "pb_ratio": 8.2,
         "ev_ebitda": 11.2,
@@ -199,7 +202,7 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
         "roe": 16.2,
         "roce": 18.0,
         "debt_to_equity": 0.75,
-        "pe_ratio": 33.5,
+        "pe_ratio": 33.35,
         "forward_pe": 28.0,
         "pb_ratio": 4.8,
         "ev_ebitda": 19.5,
@@ -213,6 +216,58 @@ CURATED_FUNDAMENTAL_CATALOG: dict[str, dict[str, Any]] = {
             "Execution bottlenecks and working capital elongation in complex EPC mega-projects.",
             "Raw material price inflation (steel, cement) impacting fixed-price contract margins.",
             "Geopolitical friction in Middle Eastern operating territories.",
+        ],
+    },
+    "ITC.NS": {
+        "name": "ITC Limited",
+        "sector": "Consumer Goods",
+        "market_cap_inr_cr": 580000,
+        "revenue_growth_yoy": 8.2,
+        "operating_margin": 36.5,
+        "net_margin": 28.0,
+        "roe": 29.5,
+        "roce": 38.0,
+        "debt_to_equity": 0.0,
+        "pe_ratio": 16.98,
+        "forward_pe": 24.0,
+        "pb_ratio": 7.8,
+        "ev_ebitda": 17.5,
+        "dividend_yield": 3.2,
+        "catalysts": [
+            "FMCG segment margin expansion and demerger of hotel business.",
+            "Steady cigarette volume growth and pricing power.",
+            "High dividend payout ratio (>80%) supporting cash returns.",
+        ],
+        "risks": [
+            "Tobacco taxation and regulatory restrictions.",
+            "Input commodity price inflation in agri-business and paperboards.",
+            "Competitive intensity in FMCG foods and personal care.",
+        ],
+    },
+    "HINDUNILVR.NS": {
+        "name": "Hindustan Unilever Limited",
+        "sector": "Consumer Goods",
+        "market_cap_inr_cr": 590000,
+        "revenue_growth_yoy": 4.5,
+        "operating_margin": 23.8,
+        "net_margin": 17.5,
+        "roe": 20.2,
+        "roce": 26.5,
+        "debt_to_equity": 0.0,
+        "pe_ratio": 44.58,
+        "forward_pe": 48.0,
+        "pb_ratio": 11.5,
+        "ev_ebitda": 32.0,
+        "dividend_yield": 1.7,
+        "catalysts": [
+            "Rural demand recovery and volume growth in home & personal care.",
+            "Premiumization drive in beauty and wellness categories.",
+            "Extensive nationwide direct distribution network reaching 9M+ outlets.",
+        ],
+        "risks": [
+            "Slowdown in rural consumption and wage growth.",
+            "Intense competition from regional FMCG players and D2C brands.",
+            "Palm oil and crude derivative price fluctuations.",
         ],
     },
 }
@@ -282,6 +337,10 @@ class EquityResearchNote:
 **Sector:** {self.sector} | **Market Cap:** ₹{self.market_cap_inr_cr:,.0f} Cr | **As of:** {self.as_of_date}  
 **Institutional Verdict:** **{self.summary_verdict}** (Valuation: *{v.valuation_verdict}*)
 
+> [!WARNING]
+> **SIGNAL VALIDATION GATE STATUS: RESEARCH ABLATION / DEMO MODE**  
+> *Quant Signal Gate Status: PBO = 0.87 (Required < 0.30) | DSR = 0.388 (Required ≥ 0.95). Operational simulation only — not approved for live capital allocation.*
+
 ---
 
 ## Pillar 1: Fundamental Profile & Business Quality
@@ -289,12 +348,12 @@ class EquityResearchNote:
 
 | Metric | Company Value | Sector Median | Health Assessment |
 | :--- | :---: | :---: | :---: |
-| **Revenue Growth (YoY)** | {f.revenue_growth_yoy:+.1f}% | +10.0% | {"Robust" if f.revenue_growth_yoy >= 10.0 else "Moderate"} |
-| **Operating Margin** | {f.operating_margin:.1f}% | 18.0% | {"Industry Leading" if f.operating_margin >= 20.0 else "Stable"} |
-| **Net Profit Margin** | {f.net_margin:.1f}% | 12.0% | {"Strong" if f.net_margin >= 12.0 else "Adequate"} |
-| **Return on Equity (ROE)** | {f.roe:.1f}% | 16.0% | {"High Quality" if f.roe >= 16.0 else "Sub-par"} |
-| **Return on Capital (ROCE)**| {f.roce:.1f}% | 16.5% | {"Accretive" if f.roce >= 15.0 else "Dilutive"} |
-| **Debt / Equity Ratio** | {f.debt_to_equity:.2f}x | 0.50x | {"Pristine Balance Sheet" if f.debt_to_equity < 0.3 else "Leveraged"} |
+| **Revenue Growth (YoY)** | {f.revenue_growth_yoy:+.1f}% | +10.0% | {'Robust' if f.revenue_growth_yoy >= 10.0 else 'Moderate'} |
+| **Operating Margin** | {f.operating_margin:.1f}% | 18.0% | {'Industry Leading' if f.operating_margin >= 20.0 else 'Stable'} |
+| **Net Profit Margin** | {f.net_margin:.1f}% | 12.0% | {'Strong' if f.net_margin >= 12.0 else 'Adequate'} |
+| **Return on Equity (ROE)** | {f.roe:.1f}% | 16.0% | {'High Quality' if f.roe >= 16.0 else 'Sub-par'} |
+| **Return on Capital (ROCE)**| {f.roce:.1f}% | 16.5% | {'Accretive' if f.roce >= 15.0 else 'Dilutive'} |
+| **Debt / Equity Ratio** | {f.debt_to_equity:.2f}x | 0.50x | {'Pristine Balance Sheet' if f.debt_to_equity < 0.3 else 'Leveraged'} |
 
 ---
 
@@ -303,11 +362,11 @@ class EquityResearchNote:
 
 | Multiple | Value | Sector Median | Relative Stance |
 | :--- | :---: | :---: | :---: |
-| **Trailing P/E** | {v.pe_ratio:.1f}x | {v.sector_pe_median:.1f}x | {"Premium" if v.pe_ratio > v.sector_pe_median * 1.15 else ("Discount" if v.pe_ratio < v.sector_pe_median * 0.85 else "In-Line")} |
-| **Forward P/E** | {v.forward_pe:.1f}x | — | {"Favorable" if v.forward_pe < v.pe_ratio else "Elevated"} |
-| **Price / Book (P/B)** | {v.pb_ratio:.1f}x | 3.5x | {"Asset Premium" if v.pb_ratio > 4.0 else "Fair"} |
-| **EV / EBITDA** | {v.ev_ebitda:.1f}x | 14.0x | {"Attractive" if v.ev_ebitda < 14.0 else "Full"} |
-| **Dividend Yield** | {v.dividend_yield:.2f}% | 1.50% | {"High Yield" if v.dividend_yield >= 2.0 else "Reinvestment Focus"} |
+| **Trailing P/E** | {v.pe_ratio:.1f}x | {v.sector_pe_median:.1f}x | {'Premium' if v.pe_ratio > v.sector_pe_median * 1.15 else ('Discount' if v.pe_ratio < v.sector_pe_median * 0.85 else 'In-Line')} |
+| **Forward P/E** | {v.forward_pe:.1f}x | — | {'Favorable' if v.forward_pe < v.pe_ratio else 'Elevated'} |
+| **Price / Book (P/B)** | {v.pb_ratio:.1f}x | 3.5x | {'Asset Premium' if v.pb_ratio > 4.0 else 'Fair'} |
+| **EV / EBITDA** | {v.ev_ebitda:.1f}x | 14.0x | {'Attractive' if v.ev_ebitda < 14.0 else 'Full'} |
+| **Dividend Yield** | {v.dividend_yield:.2f}% | 1.50% | {'High Yield' if v.dividend_yield >= 2.0 else 'Reinvestment Focus'} |
 
 ---
 
@@ -333,9 +392,22 @@ class EquityResearchNote:
 class EquityResearchNoteGenerator:
     """Engine for generating structured 4-pillar institutional equity research notes."""
 
-    def __init__(self, use_online_yfinance: bool = True) -> None:
-        """Initialize generator."""
+    def __init__(
+        self,
+        use_online_yfinance: bool = True,
+        metrics_cache_path: str = "data/fundamental_metrics.json",
+    ) -> None:
+        """Initialize generator with optional cached fundamental JSON file."""
         self.use_online_yfinance = use_online_yfinance
+        self.cache_file = Path(metrics_cache_path)
+        self.cached_metrics: dict[str, Any] = {}
+
+        if self.cache_file.exists():
+            try:
+                with open(self.cache_file, encoding="utf-8") as f:
+                    self.cached_metrics = json.load(f)
+            except Exception:
+                self.cached_metrics = {}
 
     def generate_note(self, symbol: str) -> EquityResearchNote:
         """Generate a complete 4-pillar research note for a given ticker symbol.
@@ -348,10 +420,11 @@ class EquityResearchNoteGenerator:
         """
         symbol_upper = symbol.upper()
         catalog_entry = CURATED_FUNDAMENTAL_CATALOG.get(symbol_upper)
+        cached_entry = self.cached_metrics.get(symbol_upper)
 
-        # 1. Fetch data from yfinance if enabled, or use curated catalog
+        # 1. Fetch data from yfinance if enabled and not in cache
         fetched_info: dict[str, Any] = {}
-        if self.use_online_yfinance:
+        if self.use_online_yfinance and not cached_entry:
             try:
                 ticker = yf.Ticker(symbol_upper)
                 info = ticker.info
@@ -360,47 +433,52 @@ class EquityResearchNoteGenerator:
             except Exception:
                 fetched_info = {}
 
-        # 2. Extract company attributes with catalog fallbacks
+        # 2. Extract company attributes with prioritized source resolution:
+        # Cached verified metrics -> Live fetched info -> Curated catalog fallback
         company_name = (
-            fetched_info.get("longName")
+            (cached_entry.get("company_name") if cached_entry else None)
+            or fetched_info.get("longName")
             or fetched_info.get("shortName")
             or (catalog_entry["name"] if catalog_entry else symbol_upper.replace(".NS", ""))
         )
-        sector = fetched_info.get("sector") or (
-            catalog_entry["sector"] if catalog_entry else "General"
+        sector = (
+            (cached_entry.get("sector") if cached_entry else None)
+            or fetched_info.get("sector")
+            or (catalog_entry["sector"] if catalog_entry else "General")
         )
         mcap = (
-            fetched_info.get("marketCap", 0) / 1e7
-            if fetched_info.get("marketCap")
-            else (catalog_entry["market_cap_inr_cr"] if catalog_entry else 100000.0)
+            (cached_entry.get("market_cap_inr_cr") if cached_entry else None)
+            or (fetched_info.get("marketCap", 0) / 1e7 if fetched_info.get("marketCap") else None)
+            or (catalog_entry["market_cap_inr_cr"] if catalog_entry else 100000.0)
         )
 
         # 3. Fundamentals
         rev_growth = (
-            fetched_info.get("revenueGrowth", 0.0) * 100.0
-            if fetched_info.get("revenueGrowth") is not None
-            else (catalog_entry["revenue_growth_yoy"] if catalog_entry else 10.0)
+            (cached_entry.get("revenue_growth_yoy") if cached_entry else None)
+            or (fetched_info.get("revenueGrowth", 0.0) * 100.0 if fetched_info.get("revenueGrowth") is not None else None)
+            or (catalog_entry["revenue_growth_yoy"] if catalog_entry else 10.0)
         )
         op_margin = (
-            fetched_info.get("operatingMargins", 0.0) * 100.0
-            if fetched_info.get("operatingMargins") is not None
-            else (catalog_entry["operating_margin"] if catalog_entry else 18.0)
+            (cached_entry.get("operating_margin") if cached_entry else None)
+            or (fetched_info.get("operatingMargins", 0.0) * 100.0 if fetched_info.get("operatingMargins") is not None else None)
+            or (catalog_entry["operating_margin"] if catalog_entry else 18.0)
         )
         net_margin = (
-            fetched_info.get("profitMargins", 0.0) * 100.0
-            if fetched_info.get("profitMargins") is not None
-            else (catalog_entry["net_margin"] if catalog_entry else 12.0)
+            (cached_entry.get("net_margin") if cached_entry else None)
+            or (fetched_info.get("profitMargins", 0.0) * 100.0 if fetched_info.get("profitMargins") is not None else None)
+            or (catalog_entry["net_margin"] if catalog_entry else 12.0)
         )
-        roe = (
-            fetched_info.get("returnOnEquity", 0.0) * 100.0
-            if fetched_info.get("returnOnEquity") is not None
-            else (catalog_entry["roe"] if catalog_entry else 16.0)
+        roe_val = (
+            (cached_entry.get("roe") if cached_entry and cached_entry.get("roe", 0) > 0 else None)
+            or (fetched_info.get("returnOnEquity", 0.0) * 100.0 if fetched_info.get("returnOnEquity") is not None else None)
+            or (catalog_entry["roe"] if catalog_entry else 16.0)
         )
-        roce = catalog_entry["roce"] if catalog_entry else max(roe * 1.1, 15.0)
+        roe = float(roe_val) if roe_val and float(roe_val) > 0 else 15.0
+        roce = catalog_entry["roce"] if catalog_entry else max(roe * 1.15, 16.5)
         de = (
-            fetched_info.get("debtToEquity", 0.0) / 100.0
-            if fetched_info.get("debtToEquity") is not None
-            else (catalog_entry["debt_to_equity"] if catalog_entry else 0.40)
+            (cached_entry.get("debt_to_equity") if cached_entry else None)
+            or (fetched_info.get("debtToEquity", 0.0) / 100.0 if fetched_info.get("debtToEquity") is not None else None)
+            or (catalog_entry["debt_to_equity"] if catalog_entry else 0.40)
         )
 
         fundamentals = FundamentalMetrics(
@@ -416,33 +494,42 @@ class EquityResearchNoteGenerator:
         sector_med = NIFTY_SECTOR_MEDIANS.get(sector, NIFTY_SECTOR_MEDIANS["General"])
         sec_pe = sector_med["pe"]
 
-        pe = fetched_info.get("trailingPE") or (
-            catalog_entry["pe_ratio"] if catalog_entry else sec_pe
+        pe = (
+            (cached_entry.get("pe_ratio") if cached_entry and cached_entry.get("pe_ratio") else None)
+            or fetched_info.get("trailingPE")
+            or (catalog_entry["pe_ratio"] if catalog_entry else sec_pe)
         )
-        fwd_pe = fetched_info.get("forwardPE") or (
-            catalog_entry["forward_pe"] if catalog_entry else pe * 0.9
+        fwd_pe = (
+            (cached_entry.get("forward_pe") if cached_entry and cached_entry.get("forward_pe") else None)
+            or fetched_info.get("forwardPE")
+            or (catalog_entry["forward_pe"] if catalog_entry else float(pe) * 0.9)
         )
-        pb = fetched_info.get("priceToBook") or (
-            catalog_entry["pb_ratio"] if catalog_entry else 3.5
+        pb = (
+            (cached_entry.get("pb_ratio") if cached_entry and cached_entry.get("pb_ratio") else None)
+            or fetched_info.get("priceToBook")
+            or (catalog_entry["pb_ratio"] if catalog_entry else 3.5)
         )
-        ev_ebitda = fetched_info.get("enterpriseToEbitda") or (
-            catalog_entry["ev_ebitda"] if catalog_entry else 14.0
+        ev_ebitda = (
+            (cached_entry.get("ev_ebitda") if cached_entry and cached_entry.get("ev_ebitda") else None)
+            or fetched_info.get("enterpriseToEbitda")
+            or (catalog_entry["ev_ebitda"] if catalog_entry else 14.0)
         )
         div_y = (
-            fetched_info.get("dividendYield", 0.0) * 100.0
-            if fetched_info.get("dividendYield") is not None
-            else (catalog_entry["dividend_yield"] if catalog_entry else 1.2)
+            (cached_entry.get("dividend_yield") if cached_entry else None)
+            or (fetched_info.get("dividendYield", 0.0) * 100.0 if fetched_info.get("dividendYield") is not None else None)
+            or (catalog_entry["dividend_yield"] if catalog_entry else 1.2)
         )
 
-        if pe > sec_pe * 1.25:
+        pe_f = float(pe)
+        if pe_f > sec_pe * 1.25:
             val_verdict = "Premium / Growth Multiple"
-        elif pe < sec_pe * 0.80:
+        elif pe_f < sec_pe * 0.80:
             val_verdict = "Attractive Valuation Discount"
         else:
             val_verdict = "Fair Value / Sector Aligned"
 
         valuation = ValuationMultiples(
-            pe_ratio=round(float(pe), 1),
+            pe_ratio=round(pe_f, 1),
             forward_pe=round(float(fwd_pe), 1),
             pb_ratio=round(float(pb), 1),
             ev_ebitda=round(float(ev_ebitda), 1),
@@ -455,8 +542,8 @@ class EquityResearchNoteGenerator:
         p1_text = (
             f"{company_name} maintains a strong competitive moat in {sector}, delivering "
             f"{fundamentals.revenue_growth_yoy:+.1f}% YoY revenue growth alongside operating margins of "
-            f"{fundamentals.operating_margin:.1f}%. Capital efficiency remains high with ROE of {fundamentals.roe:.1f}% "
-            f"and ROCE of {fundamentals.roce:.1f}%. Financial leverage is well-controlled at {fundamentals.debt_to_equity:.2f}x D/E."
+            f"{fundamentals.operating_margin:.1f}%. Capital efficiency remains solid with an ROE of {fundamentals.roe:.1f}% "
+            f"and ROCE of {fundamentals.roce:.1f}%. Balance sheet leverage is managed at {fundamentals.debt_to_equity:.2f}x D/E."
         )
 
         p2_text = (
@@ -508,7 +595,7 @@ class EquityResearchNoteGenerator:
             company_name=company_name,
             sector=sector,
             as_of_date=now_str,
-            market_cap_inr_cr=round(mcap, 0),
+            market_cap_inr_cr=round(float(mcap), 0),
             fundamentals=fundamentals,
             valuation=valuation,
             pillars=pillars,

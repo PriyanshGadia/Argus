@@ -1,48 +1,52 @@
-# Institutional Equity Research Note: ITC (ITC.NS)
+# Institutional Equity Research Note: ITC Limited (ITC.NS)
 
-**Sector:** General | **Market Cap:** ₹100,000 Cr | **As of:** 2026-08-27  
-**Institutional Verdict:** **POSITIVE OVERWEIGHT** (Valuation: *Fair Value / Sector Aligned*)
+**Sector:** Consumer Defensive | **Market Cap:** ₹337,051 Cr | **As of:** 2026-08-27  
+**Institutional Verdict:** **POSITIVE OVERWEIGHT** (Valuation: *Attractive Valuation Discount*)
+
+> [!WARNING]
+> **SIGNAL VALIDATION GATE STATUS: RESEARCH ABLATION / DEMO MODE**  
+> *Quant Signal Gate Status: PBO = 0.87 (Required < 0.30) | DSR = 0.388 (Required ≥ 0.95). Operational simulation only — not approved for live capital allocation.*
 
 ---
 
 ## Pillar 1: Fundamental Profile & Business Quality
-ITC maintains a strong competitive moat in General, delivering +10.0% YoY revenue growth alongside operating margins of 18.0%. Capital efficiency remains high with ROE of 16.0% and ROCE of 17.6%. Financial leverage is well-controlled at 0.40x D/E.
+ITC Limited maintains a strong competitive moat in Consumer Defensive, delivering -11.1% YoY revenue growth alongside operating margins of 24.9%. Capital efficiency remains solid with an ROE of 29.5% and ROCE of 38.0%. Balance sheet leverage is managed at 0.03x D/E.
 
 | Metric | Company Value | Sector Median | Health Assessment |
 | :--- | :---: | :---: | :---: |
-| **Revenue Growth (YoY)** | +10.0% | +10.0% | Robust |
-| **Operating Margin** | 18.0% | 18.0% | Stable |
-| **Net Profit Margin** | 12.0% | 12.0% | Strong |
-| **Return on Equity (ROE)** | 16.0% | 16.0% | High Quality |
-| **Return on Capital (ROCE)**| 17.6% | 16.5% | Accretive |
-| **Debt / Equity Ratio** | 0.40x | 0.50x | Leveraged |
+| **Revenue Growth (YoY)** | -11.1% | +10.0% | Moderate |
+| **Operating Margin** | 24.9% | 18.0% | Industry Leading |
+| **Net Profit Margin** | 25.9% | 12.0% | Strong |
+| **Return on Equity (ROE)** | 29.5% | 16.0% | High Quality |
+| **Return on Capital (ROCE)**| 38.0% | 16.5% | Accretive |
+| **Debt / Equity Ratio** | 0.03x | 0.50x | Pristine Balance Sheet |
 
 ---
 
 ## Pillar 2: Valuation Multiples & Historical Bands
-Trading at 22.5x trailing earnings and 20.2x forward earnings relative to the sector benchmark median of 22.5x. EV/EBITDA multiple stands at 14.0x with a dividend yield of 1.20%. Current multiple implies a fair value / sector aligned stance.
+Trading at 17.0x trailing earnings and 16.1x forward earnings relative to the sector benchmark median of 22.5x. EV/EBITDA multiple stands at 12.4x with a dividend yield of 592.00%. Current multiple implies a attractive valuation discount stance.
 
 | Multiple | Value | Sector Median | Relative Stance |
 | :--- | :---: | :---: | :---: |
-| **Trailing P/E** | 22.5x | 22.5x | In-Line |
-| **Forward P/E** | 20.2x | — | Favorable |
-| **Price / Book (P/B)** | 3.5x | 3.5x | Fair |
-| **EV / EBITDA** | 14.0x | 14.0x | Full |
-| **Dividend Yield** | 1.20% | 1.50% | Reinvestment Focus |
+| **Trailing P/E** | 17.0x | 22.5x | Discount |
+| **Forward P/E** | 16.1x | — | Favorable |
+| **Price / Book (P/B)** | 4.7x | 3.5x | Asset Premium |
+| **EV / EBITDA** | 12.4x | 14.0x | Attractive |
+| **Dividend Yield** | 592.00% | 1.50% | High Yield |
 
 ---
 
 ## Pillar 3: Key Operational & Macro Catalysts
-- Market share expansion and steady demand in core business lines.
-- Operating leverage and margin expansion through digital productivity programs.
-- Disciplined capital allocation and steady dividend distribution policy.
+- FMCG segment margin expansion and demerger of hotel business.
+- Steady cigarette volume growth and pricing power.
+- High dividend payout ratio (>80%) supporting cash returns.
 
 ---
 
 ## Pillar 4: Primary Downside & Regulatory Risks
-- Macro slowdown and sector-wide demand softening.
-- Input cost inflation and potential margin compression.
-- Evolving SEBI and sectoral regulatory compliance mandates.
+- Tobacco taxation and regulatory restrictions.
+- Input commodity price inflation in agri-business and paperboards.
+- Competitive intensity in FMCG foods and personal care.
 
 ---
 

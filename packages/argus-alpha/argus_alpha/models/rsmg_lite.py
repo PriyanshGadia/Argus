@@ -476,11 +476,11 @@ class RSMGLiteNestedCV:
 
         for _cfg_idx, cfg in enumerate(self.param_grid):
             m = RSMGLiteModel(
-                max_iter=int(cfg["max_iter"]),
-                max_depth=int(cfg["max_depth"]),
-                learning_rate=float(cfg["learning_rate"]),
-                min_samples_leaf=int(cfg["min_samples_leaf"]),
-                l2_regularization=float(cfg["l2_regularization"]),
+                max_iter=int(cfg.get("max_iter", 100)),
+                max_depth=int(cfg.get("max_depth", 5)),
+                learning_rate=float(cfg.get("learning_rate", 0.05)),
+                min_samples_leaf=int(cfg.get("min_samples_leaf", 20)),
+                l2_regularization=float(cfg.get("l2_regularization", 1.0)),
                 random_state=self.random_state,
             )
             m.fit(x_sub_train, y_ret_sub_train, y_dir_sub_train)
@@ -505,11 +505,11 @@ class RSMGLiteNestedCV:
 
         # 2. Re-fit best configuration on full in-sample and evaluate OOS
         trainer = RSMGLiteTrainer(
-            max_iter=int(best_params["max_iter"]),
-            max_depth=int(best_params["max_depth"]),
-            learning_rate=float(best_params["learning_rate"]),
-            min_samples_leaf=int(best_params["min_samples_leaf"]),
-            l2_regularization=float(best_params["l2_regularization"]),
+            max_iter=int(best_params.get("max_iter", 100)),
+            max_depth=int(best_params.get("max_depth", 5)),
+            learning_rate=float(best_params.get("learning_rate", 0.05)),
+            min_samples_leaf=int(best_params.get("min_samples_leaf", 20)),
+            l2_regularization=float(best_params.get("l2_regularization", 1.0)),
             random_state=self.random_state,
         )
         res = trainer.train_and_evaluate(data, train_indices, val_indices)
