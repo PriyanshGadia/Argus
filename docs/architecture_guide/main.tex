@@ -1,7 +1,9 @@
 \documentclass[11pt,a4paper]{report}
 
 \usepackage[utf8]{inputenc}
-\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.85in]{geometry}
 \usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -11,8 +13,14 @@
 \usepackage{listings}
 \usepackage{enumitem}
 \usepackage{natbib}
+\usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{tikz}
 \usetikzlibrary{shapes,arrows,positioning,calc,fit}
+
+% Unicode fallback for Indian Rupee symbol
+\usepackage{newunicodechar}
+\newunicodechar{₹}{\textsf{INR~}}
 
 % Color definitions
 \definecolor{argusblue}{RGB}{15, 23, 42}
@@ -23,12 +31,12 @@
 \definecolor{argusred}{RGB}{153, 27, 27}
 \definecolor{arguscodebg}{RGB}{241, 245, 249}
 
-% Custom Callout Boxes
+% Custom Callout Boxes (Using nested braces to prevent comma-parsing issues)
 \newtcolorbox{storybox}[1]{
     colback=arguslight,
     colframe=argusaccent,
     fonttitle=\bfseries\color{white},
-    title=#1,
+    title={#1},
     arc=3mm,
     boxrule=1.2pt,
     left=9pt,right=9pt,top=7pt,bottom=7pt
@@ -38,7 +46,7 @@
     colback=white,
     colframe=argusblue,
     fonttitle=\bfseries\color{white},
-    title=#1,
+    title={#1},
     arc=2mm,
     boxrule=1.2pt,
     left=8pt,right=8pt,top=6pt,bottom=6pt
@@ -48,7 +56,7 @@
     colback=arguscodebg,
     colframe=argusblue!80!black,
     fonttitle=\bfseries\color{white},
-    title=#1,
+    title={#1},
     arc=2mm,
     boxrule=1pt,
     left=6pt,right=6pt,top=5pt,bottom=5pt
@@ -58,7 +66,7 @@
     colback=yellow!10!white,
     colframe=argusgold,
     fonttitle=\bfseries\color{white},
-    title=#1,
+    title={#1},
     arc=2mm,
     boxrule=1pt,
     left=8pt,right=8pt,top=6pt,bottom=6pt
@@ -74,7 +82,8 @@
     stringstyle=\color{argusgreen},
     frame=single,
     rulecolor=\color{argusblue!25},
-    showstringspaces=false
+    showstringspaces=false,
+    columns=fullflexible
 }
 
 \hypersetup{
@@ -102,7 +111,7 @@
 \maketitle
 
 \begin{abstract}
-This treatise presents an exhaustive, line-by-line architectural breakdown of \textbf{Argus}---an institutional-grade Quantitative Asset Management and RegTech platform built for Alternative Investment Funds (SEBI Category III AIFs), quantitative hedge funds, and family offices. The document is structured pedagogically from the ground up: every single package (\texttt{argus-core}, \texttt{argus-data}, \texttt{argus-alpha}, \texttt{argus-portfolio}, \texttt{argus-sentinel}), module, mathematical formula, algorithmic subroutine, and constitutional invariant is explained through dual-language exposition. We pair intuitive physical metaphors (accessible to a 10-year-old child or arts scholar) alongside rigorous mathematical proofs, source code listings, engineering trade-offs, and verified citations to the 19 foundational research papers locally archived in the project repository.
+This treatise presents an exhaustive, atomic, line-by-line architectural exposition of \textbf{Argus}---an institutional-grade Quantitative Asset Management and RegTech platform built for Alternative Investment Funds (SEBI Category III AIFs), quantitative hedge funds, and family offices. The document is structured pedagogically from the ground up: every single package (\texttt{argus-core}, \texttt{argus-data}, \texttt{argus-alpha}, \texttt{argus-portfolio}, \texttt{argus-sentinel}), module, mathematical formula, algorithmic subroutine, and constitutional invariant is explained through dual-language exposition. We pair intuitive physical metaphors (accessible to a 10-year-old child or arts scholar) alongside rigorous mathematical proofs, source code listings, engineering trade-offs, and verified citations to the 19 foundational research papers locally archived in the project repository.
 \end{abstract}
 
 \tableofcontents
@@ -128,7 +137,7 @@ In institutional quantitative finance, funds manage billions of dollars using au
 \begin{enumerate}[label=\textbf{\Roman*.}]
     \item \textbf{The Magic Mirror Trap (Backtest Overfitting):} If you give a computer 10,000 parameters and ask it to find a formula that made money between 2020 and 2023, the computer will easily find one. But it did not discover a fundamental law of economics---it simply memorized the historical noise, like a student who memorizes last year's exam answer key and fails when a single word in the question changes \citep{bailey2014pseudomathematics, lopezdeprado2018advances}.
     \item \textbf{The Rogue Captain Trap (Regulatory \& Concentration Breach):} In emerging markets such as India, laws exist to protect systemic stability. If a trading algorithm borrows too much money (violating the 200\% gross leverage limit) or allocates 15\% of fund NAV into one stock (violating SEBI's 10\% single-entity cap), the fund faces immediate regulatory suspension and heavy fines.
-    \item \textbf{The Silent Sphinx Trap (Black-Box Explainability Gap):} Deep neural networks often output a single prediction without explanation. If a fund allocates ₹50 Crore to a trade based on a black box and the position drops by 10\%, the Chief Risk Officer and institutional allocators demand a plain-English explanation grounded in business fundamentals, balance sheet health, and macroeconomic catalysts.
+    \item \textbf{The Silent Sphinx Trap (Black-Box Explainability Gap):} Deep neural networks often output a single prediction without explanation. If a fund allocates \textsf{INR~}50 Crore to a trade based on a black box and the position drops by 10\%, the Chief Risk Officer and institutional allocators demand a plain-English explanation grounded in business fundamentals, balance sheet health, and macroeconomic catalysts.
 \end{enumerate}
 
 \section{The Constitutional Rules: \texttt{AGENTS.md}}
@@ -151,18 +160,18 @@ To permanently prevent these traps, Argus is governed by an inviolable constitut
 % ==============================================================================
 \chapter{Layer 0: The Core Kernel (\texttt{packages/argus-core})}
 
-\section{Package Overview and Monorepo Boundaries}
+\section{Package Architecture and Monorepo Dependency Invariants}
 The foundation of the entire system resides in \texttt{packages/argus-core}. It has **zero dependencies** on any higher-level package. Dependency direction in Argus is strictly unidirectional:
 $$\texttt{argus-core} \longrightarrow \texttt{argus-data} \longrightarrow \{\texttt{argus-alpha}, \texttt{argus-portfolio}, \texttt{argus-sentinel}\} \longrightarrow \texttt{apps/dashboard}$$
 
 \section{Module: \texttt{argus\_core/config.py}}
 
-\begin{storybox}{Metaphor: The Fund's Control Panel}
-Think of \texttt{config.py} as the master fuse box and thermostat in a nuclear submarine. Before any engine starts, the submarine must know what frequency to use, where the fuel tank is, and what safety limits are programmed into the computer.
+\begin{storybox}{Metaphor: The Master Control Panel}
+Think of \texttt{config.py} as the master fuse box and thermostat in a submarine. Before any engine starts, the submarine must know what frequency to use, where the fuel tank is, and what safety limits are programmed into the computer.
 \end{storybox}
 
-\subsection{Code Architecture and Logic}
-\texttt{argus\_core/config.py} defines the global application settings using Pydantic Settings (\texttt{pydantic-settings}). It reads environment variables prefixed with \texttt{ARGUS\_} and provides defaults:
+\subsection{Code Implementation}
+\texttt{argus\_core/config.py} defines global system settings using Pydantic Settings (\texttt{pydantic-settings}):
 
 \begin{lstlisting}[language=Python]
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -192,11 +201,11 @@ class ArgusSettings(BaseSettings):
     )
 \end{lstlisting}
 
-\subsection{Why this Matters}
+\subsection{Engineering Rationale}
 The \texttt{LIVE\_TRADING\_ENABLED} flag defaults to \texttt{False}. This prevents accidental live order execution during simulation, research, or testing.
 
 \section{Module: \texttt{argus\_core/database.py}}
-Defines the asynchronous database engine utilizing SQLAlchemy 2.0 and \texttt{asyncpg}. It provisions connections to **TimescaleDB** (a time-series database engine extending PostgreSQL) for storing tick-level order books, OHLCV bars, portfolio snapshots, and regulatory audit entries.
+Defines the asynchronous database engine utilizing SQLAlchemy 2.0 and \texttt{asyncpg}. It provisions connection pools to **TimescaleDB** (a time-series database engine extending PostgreSQL) for storing tick-level order books, OHLCV bars, portfolio snapshots, and regulatory audit entries.
 
 \section{Module: \texttt{argus\_core/models.py}}
 Defines the canonical domain schemas and database ORM models used across all packages:
@@ -366,11 +375,11 @@ Probability of Backtest Overfitting ($PBO$) splits backtest returns across $S$ s
 
 \section{Module: \texttt{argus\_alpha/models/rsmg\_net.py}}
 
-\begin{storybox}{Metaphor: The Detective, The Network, and The Council}
+\begin{storybox}{Metaphor: The Detective -- The Network -- and The Council}
 RSMG-Net is a composite deep neural network composed of three specialized modules:
-1. **The Detective (Mamba-3):** Reads the sequential price-volume tape in linear time with dynamic memory.
-2. **The Network (Graph Attention):** Connects companies based on supply chains, sectors, and cross-correlations.
-3. **The Council (Mixture of Experts):** Routes signals to specialized sub-networks trained for bull markets vs volatile crises.
+1. \textbf{The Detective (Mamba-3):} Reads the sequential price-volume tape in linear time with dynamic memory.
+2. \textbf{The Network (Graph Attention):} Connects companies based on supply chains, sectors, and cross-correlations.
+3. \textbf{The Council (Mixture of Experts):} Routes signals to specialized sub-networks trained for bull markets vs volatile crises.
 \end{storybox}
 
 \subsection{Mamba-3 Selective State Space Discretization}
@@ -390,14 +399,14 @@ Given a graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ with sector, supply-cha
 \end{equation}
 
 \section{Module: \texttt{argus\_alpha/models/rsmg\_lite.py}}
-Defines the tabular gradient-boosted decision tree architecture (**RSMG-Lite**) utilizing \texttt{HistGradientBoostingRegressor}. On small universes (e.g. 48 NIFTY equities over 3 years), RSMG-Lite avoids deep neural capacity overfitting and reliably captures sub-diffusive volatility mean reversion.
+Defines the tabular gradient-boosted decision tree architecture (\textbf{RSMG-Lite}) utilizing \texttt{HistGradientBoostingRegressor}. On small universes (e.g. 48 NIFTY equities over 3 years), RSMG-Lite avoids deep neural capacity overfitting and reliably captures sub-diffusive volatility mean reversion.
 
 \section{Module: \texttt{argus\_alpha/models/canonical.py}}
 Implements standard academic factor baselines as empirical control benchmarks:
 \begin{itemize}
-    \item **12-1M Momentum:** Long top decile, short bottom decile of 252-day return skipping the most recent 21 days \citep{jegadeesh1993returns}.
-    \item **5-Day Short-Term Reversal:** Contrarian ranking based on 5-day cumulative return \citep{lehmann1990fads}.
-    \item **60-Day Low Volatility Anomaly:** Ranking assets inversely proportional to 60-day historical standard deviation \citep{baker2011benchmarks}.
+    \item \textbf{12-1M Momentum:} Long top decile, short bottom decile of 252-day return skipping the most recent 21 days \citep{jegadeesh1993returns}.
+    \item \textbf{5-Day Short-Term Reversal:} Contrarian ranking based on 5-day cumulative return \citep{lehmann1990fads}.
+    \item \textbf{60-Day Low Volatility Anomaly:} Ranking assets inversely proportional to 60-day historical standard deviation \citep{baker2011benchmarks}.
 \end{itemize}
 
 \newpage
@@ -410,14 +419,14 @@ Implements standard academic factor baselines as empirical control benchmarks:
 
 \begin{storybox}{Metaphor: The Tree of Balances}
 Traditional Markowitz Mean-Variance Optimization inverts a covariance matrix $\Sigma^{-1}$. When two stocks are correlated, inverting the matrix is like balancing an inverted pyramid on a needle---a tiny gust of wind blows it over!
-**Hierarchical Risk Parity (HRP)** groups assets into a mathematical family tree (dendrogram) and allocates risk down the branches without ever inverting a matrix \citep{lopezdeprado2018advances}.
+\textbf{Hierarchical Risk Parity (HRP)} groups assets into a mathematical family tree (dendrogram) and allocates risk down the branches without ever inverting a matrix \citep{lopezdeprado2018advances}.
 \end{storybox}
 
 \subsection{The Three Stages of HRP}
 \begin{enumerate}
-    \item **Tree Clustering:** Convert correlation $\rho_{ij}$ to distance $d_{ij} = \sqrt{\frac{1}{2}(1 - \rho_{ij})}$ and perform single-linkage agglomerative clustering.
-    \item **Quasi-Diagonalization:** Reorganize rows and columns of covariance matrix $\Sigma$ to group correlated assets along the main diagonal.
-    \item **Recursive Bisection:** For each cluster split into sub-clusters $C_1$ and $C_2$, compute cluster variances:
+    \item \textbf{Tree Clustering:} Convert correlation $\rho_{ij}$ to distance $d_{ij} = \sqrt{\frac{1}{2}(1 - \rho_{ij})}$ and perform single-linkage agglomerative clustering.
+    \item \textbf{Quasi-Diagonalization:} Reorganize rows and columns of covariance matrix $\Sigma$ to group correlated assets along the main diagonal.
+    \item \textbf{Recursive Bisection:} For each cluster split into sub-clusters $C_1$ and $C_2$, compute cluster variances:
     \begin{equation}
         V_1 = w_1^\top \Sigma_1 w_1, \quad V_2 = w_2^\top \Sigma_2 w_2
     \end{equation}
@@ -428,20 +437,20 @@ Traditional Markowitz Mean-Variance Optimization inverts a covariance matrix $\S
 \end{enumerate}
 
 \section{Module: \texttt{argus\_portfolio/kelly.py}}
-Implements the continuous **Kelly Criterion** with Meta-Gated position scaling \citep{kelly1956new}:
+Implements the continuous \textbf{Kelly Criterion} with Meta-Gated position scaling \citep{kelly1956new}:
 \begin{equation}
     f^*_i = \frac{\hat{\mu}_i - R_f}{\hat{\sigma}_i^2} \cdot P(\text{Meta Model True})
 \end{equation}
 where individual weights are strictly capped at $w_i \le 0.095$ to guarantee compliance with SEBI's $10\%$ statutory limit.
 
 \section{Module: \texttt{argus\_portfolio/entropy\_pooling.py}}
-Implements **Meucci Entropy Pooling** \citep{meucci2008fully}. Given a prior market probability distribution $\mathbf{p} = (p_1, \dots, p_J)^\top$, it finds the posterior distribution $\mathbf{q} = (q_1, \dots, q_J)^\top$ that minimizes Kullback-Leibler relative entropy:
+Implements \textbf{Meucci Entropy Pooling} \citep{meucci2008fully}. Given a prior market probability distribution $\mathbf{p} = (p_1, \dots, p_J)^\top$, it finds the posterior distribution $\mathbf{q} = (q_1, \dots, q_J)^\top$ that minimizes Kullback-Leibler relative entropy:
 \begin{equation}
     \min_{\mathbf{q}} \sum_{j=1}^J q_j \ln\left(\frac{q_j}{p_j}\right) \quad \text{subject to } \mathbf{A}_{\text{eq}} \mathbf{q} = \mathbf{b}_{\text{eq}}, \quad \mathbf{A}_{\text{ineq}} \mathbf{q} \le \mathbf{b}_{\text{ineq}}, \quad \sum_{j=1}^J q_j = 1
 \end{equation}
 
 \section{Module: \texttt{argus\_portfolio/execution.py}}
-Implements **Almgren-Chriss Optimal Execution** \citep{almgren2000optimal} and **Avellaneda-Stoikov Limit Order Inventory Skewing** \citep{avellaneda2008high}. It calculates the optimal discrete trading trajectory $n_k$ that minimizes total execution cost under temporary impact $\eta$ and permanent impact $\gamma$:
+Implements \textbf{Almgren-Chriss Optimal Execution} \citep{almgren2000optimal} and \textbf{Avellaneda-Stoikov Limit Order Inventory Skewing} \citep{avellaneda2008high}. It calculates the optimal discrete trading trajectory $n_k$ that minimizes total execution cost under temporary impact $\eta$ and permanent impact $\gamma$:
 \begin{equation}
     x_j = \frac{\sinh(\kappa (T - t_j))}{\sinh(\kappa T)} X_0, \quad \kappa \approx \sqrt{\frac{\lambda \sigma^2}{\eta}}
 \end{equation}
@@ -453,17 +462,17 @@ Implements **Almgren-Chriss Optimal Execution** \citep{almgren2000optimal} and *
 \chapter{Layer 4: The Law, The Seal \& The Voice (\texttt{packages/argus-sentinel})}
 
 \section{Module: \texttt{argus\_sentinel/rules/sebi\_cat3.py}}
-Encodes the **SEBI Master Circular for Alternative Investment Funds (June 2026)** into executable dataclasses:
+Encodes the \textbf{SEBI Master Circular for Alternative Investment Funds (June 2026)} into executable dataclasses:
 \begin{itemize}
-    \item **Chapter II, Section 15(1)(c):** Single-entity portfolio concentration $\le 10.0\%$ of fund NAV.
-    \item **Chapter IV, Section 20(3):** Category III gross leverage $\le 200\%$ (2.0x NAV).
-    \item **Verification Stamps:** Every rule contains a 90-day re-verification timer.
+    \item \textbf{Chapter II, Section 15(1)(c):} Single-entity portfolio concentration $\le 10.0\%$ of fund NAV.
+    \item \textbf{Chapter IV, Section 20(3):} Category III gross leverage $\le 200\%$ (2.0x NAV).
+    \item \textbf{Verification Stamps:} Every rule contains a 90-day re-verification timer.
 \end{itemize}
 
 \section{Module: \texttt{argus\_sentinel/audit/ledger.py}}
 
 \begin{storybox}{Metaphor: The Unbreakable Digital Wax Seal}
-Imagine writing your trading logbook in a book where every page's wax stamp is made from the ash of the previous page mixed with your secret royal signet ring. If anyone changes a single digit from ₹10 to ₹100 on page 4, every subsequent page's seal breaks immediately!
+Imagine writing your trading logbook in a book where every page's wax stamp is made from the ash of the previous page mixed with your secret royal signet ring. If anyone changes a single digit from \textsf{INR~}10 to \textsf{INR~}100 on page 4, every subsequent page's seal breaks immediately!
 \end{storybox}
 
 \subsection{Cryptographic Hash Chain Formulation}
@@ -474,16 +483,16 @@ Every rebalancing and compliance check generates a record $e_t$. The hash $H_t$ 
 Any historical alteration breaks hash chain continuity in $\mathcal{O}(1)$ verification time.
 
 \section{Module: \texttt{argus\_sentinel/research/generator.py}}
-Generates **4-Pillar Institutional Equity Research Notes** by ingesting authentic fundamental data ($P/E$, forward $P/E$, $EV/EBITDA$, $ROE$, operating margins, debt/equity) cached in \texttt{data/fundamental\_metrics.json}:
+Generates \textbf{4-Pillar Institutional Equity Research Notes} by ingesting authentic fundamental data ($P/E$, forward $P/E$, $EV/EBITDA$, $ROE$, operating margins, debt/equity) cached in \texttt{data/fundamental\_metrics.json}:
 \begin{enumerate}
-    \item **Pillar 1:** Fundamental Health \& Accounting Quality.
-    \item **Pillar 2:** Valuation Multiples vs Sector Median Bands.
-    \item **Pillar 3:** Operational \& Macro Growth Catalysts.
-    \item **Pillar 4:** Downside Regulatory \& Competitive Risks.
+    \item \textbf{Pillar 1:} Fundamental Health \& Accounting Quality.
+    \item \textbf{Pillar 2:} Valuation Multiples vs Sector Median Bands.
+    \item \textbf{Pillar 3:} Operational \& Macro Growth Catalysts.
+    \item \textbf{Pillar 4:} Downside Regulatory \& Competitive Risks.
 \end{enumerate}
 
 \section{Module: \texttt{argus\_sentinel/reports/tearsheet.py}}
-Generates standalone, institutional 2-page print-ready binary PDF tear-sheets using pure-Python **ReportLab** with zero native C-library dependencies (\texttt{docs/investor\_tearsheet.pdf}).
+Generates standalone, institutional 2-page print-ready binary PDF tear-sheets using pure-Python \textbf{ReportLab} with zero native C-library dependencies (\texttt{docs/investor\_tearsheet.pdf}).
 
 \newpage
 % ==============================================================================
@@ -494,11 +503,11 @@ Generates standalone, institutional 2-page print-ready binary PDF tear-sheets us
 \section{Application: \texttt{apps/dashboard/app.py}}
 A full-featured Streamlit portal providing institutional transparency across 5 tabs:
 \begin{itemize}
-    \item **Tab 1 (Executive Summary):** Real-time NAV curve, Drawdown metrics, and DSR/PBO Gate Alert Banner.
-    \item **Tab 2 (Portfolio Allocation):** Interactive Plotly HRP risk-budgeted weights and sector exposures.
-    \item **Tab 3 (SEBI Sentinel \& Cryptographic Audit):** Live compliance check statuses, leverage meters, and SHA-256 hash-chain verification logs.
-    \item **Tab 4 (Institutional Research Hub):** Dynamic 4-pillar research note viewer for NIFTY constituents.
-    \item **Tab 5 (Investor Tear-Sheet Export):** 1-click generation and instant download of ReportLab 2-page PDF tear-sheets.
+    \item \textbf{Tab 1 (Executive Summary):} Real-time NAV curve, Drawdown metrics, and DSR/PBO Gate Alert Banner.
+    \item \textbf{Tab 2 (Portfolio Allocation):} Interactive Plotly HRP risk-budgeted weights and sector exposures.
+    \item \textbf{Tab 3 (SEBI Sentinel \& Cryptographic Audit):} Live compliance check statuses, leverage meters, and SHA-256 hash-chain verification logs.
+    \item \textbf{Tab 4 (Institutional Research Hub):} Dynamic 4-pillar research note viewer for NIFTY constituents.
+    \item \textbf{Tab 5 (Investor Tear-Sheet Export):} 1-click generation and instant download of ReportLab 2-page PDF tear-sheets.
 \end{itemize}
 
 \section{Execution Scripts Overview}
@@ -516,36 +525,36 @@ A full-featured Streamlit portal providing institutional transparency across 5 t
 % ==============================================================================
 \chapter{The Master Research Library \& Curriculum}
 
-The Argus repository includes a verified local archive of **19 seminal full-text PDFs** in \texttt{docs/research/papers/}:
+The Argus repository includes a verified local archive of \textbf{19 seminal full-text PDFs} in \texttt{docs/research/papers/}:
 
 \section{Complete Local PDF Archive}
 
 \begin{table}[htbp]
 \centering
 \scriptsize
-\begin{tabular}{lp{6.5cm}lp{3.5cm}}
+\begin{tabular}{lp{6.2cm}lp{4.2cm}}
 \toprule
 \textbf{Category} & \textbf{Paper Title} & \textbf{Authors} & \textbf{Local File} \\
 \midrule
 Anti-Overfitting & Pseudo-Mathematics and Financial Charlatanism & Bailey et al. (2014) & \texttt{Bailey\_2014\_Pseudo...pdf} \\
 Anti-Overfitting & The Deflated Sharpe Ratio & Bailey \& López de Prado (2014) & \texttt{Bailey\_LopezDePrado...pdf} \\
-Anti-Overfitting & The Probability of Backtest Overfitting & Bailey et al. (2015) & \texttt{Bailey\_2015_Probability...pdf} \\
-Rough Volatility & Volatility is Rough & Gatheral et al. (2018) & \texttt{Gatheral_Jaisson...pdf} \\
-Rough Volatility & Pricing Under Rough Volatility & Bayer, Friz, Gatheral (2016) & \texttt{Bayer_Friz_Gatheral...pdf} \\
-Signatures & A Primer on the Signature Method in ML & Chevyrev \& Kormilitzin (2016) & \texttt{Chevyrev_Kormilitzin...pdf} \\
-Signatures & Rough Paths, Signatures \& Functions on Streams & Lyons (2014) & \texttt{Lyons_2014_Rough_Paths...pdf} \\
-Mamba & Mamba: Linear-Time Selective State Spaces & Gu \& Dao (2023) & \texttt{Gu_Dao_2023_Mamba...pdf} \\
-GNNs & Graph Attention Networks (GAT) & Veličković et al. (2018) & \texttt{Velickovic_2018_Graph...pdf} \\
-Asset Pricing & Empirical Asset Pricing via Machine Learning & Gu, Kelly, Xiu (2020) & \texttt{Gu_Kelly_Xiu_2020...pdf} \\
-Baselines & Returns to Buying Winners and Selling Losers & Jegadeesh \& Titman (1993) & \texttt{Jegadeesh_Titman_1993...pdf} \\
-Baselines & Fads, Martingales, and Market Efficiency & Lehmann (1990) & \texttt{Lehmann_1990_Fads...pdf} \\
-Baselines & Benchmarks as Limits to Arbitrage (Low-Vol) & Baker, Bradley, Wurgler (2011) & \texttt{Baker_Bradley_Wurgler...pdf} \\
-Portfolio & Building Diversified Portfolios (HRP) & López de Prado (2016) & \texttt{LopezDePrado_2016_HRP...pdf} \\
-Portfolio & Fully Flexible Views: Theory and Practice & Meucci (2008) & \texttt{Meucci_2008_Fully_Flexible...pdf} \\
-Portfolio & A New Interpretation of Information Rate & Kelly (1956) & \texttt{Kelly_1956_Information...pdf} \\
-Execution & Optimal Execution of Portfolio Transactions & Almgren \& Chriss (2000) & \texttt{Almgren_Chriss_2000...pdf} \\
-Execution & High-Frequency Trading in a Limit Order Book & Avellaneda \& Stoikov (2008) & \texttt{Avellaneda_Stoikov_2008...pdf} \\
-Governance & Model Cards for Model Reporting & Mitchell et al. (2019) & \texttt{Mitchell_2019_Model_Cards...pdf} \\
+Anti-Overfitting & The Probability of Backtest Overfitting & Bailey et al. (2015) & \texttt{Bailey\_2015\_Probability...pdf} \\
+Rough Volatility & Volatility is Rough & Gatheral et al. (2018) & \texttt{Gatheral\_Jaisson...pdf} \\
+Rough Volatility & Pricing Under Rough Volatility & Bayer, Friz, Gatheral (2016) & \texttt{Bayer\_Friz\_Gatheral...pdf} \\
+Signatures & A Primer on the Signature Method in ML & Chevyrev \& Kormilitzin (2016) & \texttt{Chevyrev\_Kormilitzin...pdf} \\
+Signatures & Rough Paths, Signatures \& Functions on Streams & Lyons (2014) & \texttt{Lyons\_2014\_Rough\_Paths...pdf} \\
+Mamba & Mamba: Linear-Time Selective State Spaces & Gu \& Dao (2023) & \texttt{Gu\_Dao\_2023\_Mamba...pdf} \\
+GNNs & Graph Attention Networks (GAT) & Veličković et al. (2018) & \texttt{Velickovic\_2018\_Graph...pdf} \\
+Asset Pricing & Empirical Asset Pricing via Machine Learning & Gu, Kelly, Xiu (2020) & \texttt{Gu\_Kelly\_Xiu\_2020...pdf} \\
+Baselines & Returns to Buying Winners and Selling Losers & Jegadeesh \& Titman (1993) & \texttt{Jegadeesh\_Titman\_1993...pdf} \\
+Baselines & Fads, Martingales, and Market Efficiency & Lehmann (1990) & \texttt{Lehmann\_1990\_Fads...pdf} \\
+Baselines & Benchmarks as Limits to Arbitrage (Low-Vol) & Baker, Bradley, Wurgler (2011) & \texttt{Baker\_Bradley\_Wurgler...pdf} \\
+Portfolio & Building Diversified Portfolios (HRP) & López de Prado (2016) & \texttt{LopezDePrado\_2016\_HRP...pdf} \\
+Portfolio & Fully Flexible Views: Theory and Practice & Meucci (2008) & \texttt{Meucci\_2008\_Fully\_Flexible...pdf} \\
+Portfolio & A New Interpretation of Information Rate & Kelly (1956) & \texttt{Kelly\_1956\_Information...pdf} \\
+Execution & Optimal Execution of Portfolio Transactions & Almgren \& Chriss (2000) & \texttt{Almgren\_Chriss\_2000...pdf} \\
+Execution & High-Frequency Trading in a Limit Order Book & Avellaneda \& Stoikov (2008) & \texttt{Avellaneda\_Stoikov\_2008...pdf} \\
+Governance & Model Cards for Model Reporting & Mitchell et al. (2019) & \texttt{Mitchell\_2019\_Model\_Cards...pdf} \\
 \bottomrule
 \end{tabular}
 \caption{The 19 Foundational Research Papers Archived in \texttt{docs/research/papers/}.}
