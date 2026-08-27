@@ -6,7 +6,9 @@ authors = [
     { name = "Priyansh Gadia", email = "p.gadia@op.iitg.ac.in" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "streamlit>=1.62.0",
+]
 
 [dependency-groups]
 dev = [

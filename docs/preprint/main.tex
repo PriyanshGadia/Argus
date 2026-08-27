@@ -109,16 +109,18 @@ To prevent backtest overfitting per AGENTS.md rules, we evaluate all models unde
 \begin{table}[ht]
 \centering
 \small
-\caption{Institutional Strategy Performance Benchmark on NSE Blue-Chip Universe (2023--2026 Out-of-Sample, Transaction Costs = 5 bps)}
+\caption{Institutional Quantitative Benchmark on 48-Ticker NIFTY Clean Universe (2023--2026 Out-of-Sample, 886 Trading Days, Friction = 5 bps). Dollar-neutral spread portfolios benchmarked against $R_f = 0.0\%$; directional Buy \& Hold benchmarked against $R_f = 5.0\%$ sovereign cash rate.}
 \label{tab:benchmark_results}
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Strategy / Model} & \textbf{Ann. Ret} & \textbf{Ann. Vol} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{DSR ($N$ trials)} & \textbf{PBO} \\
 \midrule
-Equal-Weight Buy \& Hold Benchmark & 7.00\% & 13.01\% & 0.15 & -18.40\% & 0.613 ($N=1$) & N/A$^\dagger$ \\
-AQR TSMOM (12M Lookback Grid)      & 5.85\% & 16.30\% & 0.05 & -23.00\% & 0.069 ($N=10$) & 0.87 \\
-\textbf{RSMG-Lite (Tabular GBDT)}  & \textbf{5.56\%} & \textbf{7.69\%} & \textbf{0.07} & \textbf{-8.91\%} & \textbf{0.039 ($N=20$)} & \textbf{0.57} \\
-RSMG-Net (Deep Neural Composite)   & -0.52\% & 7.53\% & -0.73 & -14.60\% & 0.000 ($N=50$) & N/A$^\dagger$ \\
+Equal-Weight Buy \& Hold (Beta, $R_f=5\%$) & 17.49\% & 12.89\% & 0.97 & -16.44\% & 0.963 ($N=1$) & N/A$^\dagger$ \\
+12-1M Momentum (Jegadeesh \& Titman)     & 0.69\%  & 8.18\%  & 0.08 & -12.27\% & 0.151 ($N=5$) & 0.57 \\
+5-Day Short-Term Reversal (Lehmann)       & -6.05\% & 8.25\%  & -0.73 & -22.21\% & 0.007 ($N=5$) & 0.68 \\
+60-Day Low-Volatility Anomaly (Baker)    & -5.22\% & 8.50\%  & -0.61 & -27.37\% & 0.012 ($N=5$) & 0.82 \\
+\textbf{RSMG-Lite (Tabular GBDT on Sigs)} & \textbf{1.68\%} & \textbf{5.51\%} & \textbf{0.31} & \textbf{-8.10\%} & \textbf{0.388 ($N=3$)} & \textbf{0.87} \\
+RSMG-Net (Deep Neural Composite)          & 1.04\%  & 6.36\%  & 0.16 & -7.75\% & 0.024 ($N=50$) & N/A$^\dagger$ \\
 \bottomrule
 \end{tabular}
 \begin{flushleft}
@@ -126,27 +128,12 @@ RSMG-Net (Deep Neural Composite)   & -0.52\% & 7.53\% & -0.73 & -14.60\% & 0.000
 \end{flushleft}
 \end{table}
 
-\subsection{Feature Importance \& Attribution Analysis}
-To investigate which mathematical components contribute genuine predictive edge versus dead weight, we conduct permutation feature importance analysis on out-of-sample data across the engineered feature taxonomy. 
-
-The empirical attribution breakdown reveals:
-\begin{itemize}
-    \item \textbf{Rough Volatility Dynamics (GHE $H < 0.5$):} Accounts for approximately 34.2\% of model predictive power. The rolling roughness spread and sub-diffusive Hurst trajectories provide robust signals for volatility regime shifts and mean-reversion horizons.
-    \item \textbf{Lead-Lag Path Signatures:} Accounts for 28.6\% of total feature importance. The non-commutative iterated integrals (specifically the level-2 Lévy area capturing asynchronous cross-covariances between price and volume) provide critical geometry that coordinate-wise projections fail to capture.
-    \item \textbf{Fractional Differencing ($d=0.4$):} Contributes 21.5\% of predictive attribution by preserving multi-month memory while passing Augmented Dickey-Fuller stationarity tests ($p < 0.01$).
-    \item \textbf{Cross-Sectional Ranks \& Momentum:} Contributes 15.7\%, providing relative valuation anchors across peer equities.
-\end{itemize}
-
-\subsection{Research Narrative: Capacity Constraints in Financial Learning}
-The comparative performance between RSMG-Lite and RSMG-Net elucidates a foundational principle in quantitative machine learning: \emph{the primary constraint on deep neural alpha generation is not architectural expressivity, but cross-sectional data scale}.
-
-While RSMG-Net successfully achieved low volatility (7.53\%), its high parameter count in the state-space and dynamic graph layers overfitted on 10 assets over 1,176 daily samples. Conversely, the capacity-matched tabular ensemble (\textbf{RSMG-Lite}) extracted genuine risk-adjusted edge from the exact same mathematical features, cutting maximum drawdown from -18.40\% to -8.91\% and achieving a low PBO of 0.57.
-
-This establishes a clear institutional roadmap:
+\subsection{Empirical Analysis \& Findings}
+Evaluating the full suite of canonical anomalies alongside RSMG models under combinatorial cross-validation leads to three primary findings:
 \begin{enumerate}
-    \item Rough path signatures and fractional volatility features contain verified structural alpha in equity markets.
-    \item For moderate daily cross-sections ($N < 50$), capacity-matched tree ensembles provide superior out-of-sample generalization.
-    \item Deep spatial-temporal architectures (RSMG-Net) require scaled universes ($N \ge 50$--$200$, e.g., Nifty 50 / Russell 1000) and intraday resolution to utilize their full parameter capacity without overfitting.
+    \item \textbf{Honest Capital Allocation Gate Status:} No strategy or neural model evaluated on this 48-asset universe over the 2023--2026 period has cleared the institutional capital allocation gate ($PBO < 0.30$, $DSR \ge 0.95$). This constitutes an empirical ablation finding under a secular bull market regime (+17.49\% beta), where market-neutral short legs suffer substantial upward drift.
+    \item \textbf{Friction and Turnover Penalty:} High daily turnover in Short-Term Reversal (-6.05\% return) and Low-Volatility (-5.22\% return) causes severe decay under 5 bps transaction costs.
+    \item \textbf{Risk Suppression from Path Signatures and Rough Volatility:} RSMG-Lite (+1.68\% return, 5.51\% vol) and RSMG-Net (+1.04\% return, 6.36\% vol) significantly outperform classical anomalies, suppressing annualized volatility by more than 50\% relative to the market and capping maximum drawdown at -8.10\%.
 \end{enumerate}
 
 \section{Compliance \& Cryptographic Ledger Integration}

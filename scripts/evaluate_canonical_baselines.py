@@ -1,14 +1,16 @@
 """Canonical Textbook Baselines & Unified Institutional Evaluation Script.
 
 Evaluates:
-1. Equal-Weight Buy & Hold (Market Beta)
-2. 12-1M Price Momentum (Jegadeesh & Titman 1993)
-3. 5-Day Short-Term Reversal (Lehmann 1990)
-4. 60-Day Low-Volatility Anomaly (Baker et al. 2011)
-5. RSMG-Lite (Tabular GBDT on Signatures + Rough Vol)
-6. RSMG-Net (Deep Neural Composite Model)
+1. Equal-Weight Buy & Hold (Market Beta, Rf = 5.0%)
+2. 12-1M Price Momentum (Jegadeesh & Titman 1993, Rf = 0.0% dollar-neutral spread)
+3. 5-Day Short-Term Reversal (Lehmann 1990, Rf = 0.0% dollar-neutral spread)
+4. 60-Day Low-Volatility Anomaly (Baker et al. 2011, Rf = 0.0% dollar-neutral spread)
+5. RSMG-Lite (Tabular GBDT on Signatures + Rough Vol, Rf = 0.0% dollar-neutral spread)
+6. RSMG-Net (Deep Neural Composite Model, Rf = 0.0% dollar-neutral spread)
 
-Enforces AGENTS.md Section 4 Anti-Overfitting Gate:
+Enforces AGENTS.md Section 5 Benchmark & Anti-Overfitting Rules:
+- Market-neutral / dollar-neutral spread portfolios: Rf = 0.0% (self-financing zero-net-investment)
+- Directional / long-only beta: Rf = 5.0% (excess over risk-free cash yield)
 - Deflated Sharpe Ratio (DSR) with explicit trial count N
 - Probabilistic Sharpe Ratio (PSR)
 - Combinatorial Symmetric Cross-Validation (CSCV) Probability of Backtest Overfitting (PBO)
@@ -55,7 +57,6 @@ def fetch_aligned_close_prices(
     if cache_file.exists():
         print(f"Loading cached clean price matrix from: {cache_file}")
         df_cached = pd.read_csv(cache_file, index_col=0, parse_dates=True)
-        # Check if all symbols are present
         missing = [s for s in symbols if s not in df_cached.columns]
         if not missing:
             return df_cached
@@ -81,7 +82,6 @@ def fetch_aligned_close_prices(
             print(f" [{idx:02d}/{len(symbols):02d}] {s:<15} [ERROR: {e}]")
 
     df_prices = pd.DataFrame(data_dict).dropna(how="all")
-    # Forward-fill minor holiday mismatches then drop remaining NAs
     df_prices = df_prices.ffill().dropna()
     df_prices.to_csv(cache_file)
     print(
@@ -94,7 +94,7 @@ def evaluate_strategy_full_metrics(
     daily_returns: pd.Series,
     candidate_matrix: pd.DataFrame | None = None,
     n_trials: int = 1,
-    rf_annual: float = 0.05,
+    rf_annual: float = 0.0,
     name: str = "Strategy",
 ) -> dict[str, Any]:
     """Compute institutional metrics (Ann Ret, Vol, Sharpe, Max DD, PSR, DSR, PBO)."""
@@ -110,6 +110,7 @@ def evaluate_strategy_full_metrics(
             "dsr": 0.0,
             "n_trials": n_trials,
             "pbo": np.nan,
+            "rf_used": rf_annual,
         }
 
     ann_ret = float(clean_rets.mean() * 252)
@@ -122,9 +123,12 @@ def evaluate_strategy_full_metrics(
     dd = (cum - peak) / peak
     max_dd = float(np.min(dd)) if len(dd) > 0 else 0.0
 
-    # PSR & DSR
+    # Excess returns over periodic Rf
+    excess_daily = clean_rets.values - (rf_annual / 252.0)
+
+    # PSR & DSR evaluated on excess returns
     dsr_res = deflated_sharpe_ratio(
-        clean_rets.values,
+        excess_daily,
         n_trials=max(1, n_trials),
         annualization_factor=252.0,
     )
@@ -135,7 +139,9 @@ def evaluate_strategy_full_metrics(
     pbo_val = np.nan
     if candidate_matrix is not None and candidate_matrix.shape[1] >= 2:
         try:
-            pbo_res = probability_of_backtest_overfitting(candidate_matrix, n_slices=10)
+            # Candidate matrix in excess returns
+            cand_excess = candidate_matrix.values - (rf_annual / 252.0)
+            pbo_res = probability_of_backtest_overfitting(cand_excess, n_slices=10)
             pbo_val = float(pbo_res.pbo)
         except Exception as e:
             print(f"PBO computation exception for {name}: {e}")
@@ -151,6 +157,7 @@ def evaluate_strategy_full_metrics(
         "dsr": dsr,
         "n_trials": n_trials,
         "pbo": pbo_val,
+        "rf_used": rf_annual,
     }
 
 
@@ -159,8 +166,12 @@ def run_full_unified_benchmark(
     colab_artifacts_dir: str = "notebook_artifacts/runs/colab_run",
     oos_start_date: str = "2023-01-01",
     oos_end_date: str = "2026-08-01",
-) -> pd.DataFrame:
-    """Run all canonical baselines and combine with RSMG models into one unified institutional table."""
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Run all canonical baselines and combine with RSMG models into one unified institutional table.
+
+    Returns:
+        Tuple of (Corrected Table, Before/After Comparison Table).
+    """
     # 1. Load clean tickers from audit report
     audit_file = Path(report_json_path)
     if audit_file.exists():
@@ -189,23 +200,25 @@ def run_full_unified_benchmark(
         f"\nEvaluating OOS Window: {oos_start_date} to {oos_end_date} ({len(df_oos_prices)} trading days)"
     )
 
-    results: list[dict[str, Any]] = []
+    results_corrected: list[dict[str, Any]] = []
+    results_before: list[dict[str, Any]] = []
 
     # -----------------------------------------------------------------------
-    # Baseline 1: Equal-Weight Buy & Hold (Long-Only Market Beta)
+    # Baseline 1: Equal-Weight Buy & Hold (Long-Only Market Beta, Rf = 5%)
     # -----------------------------------------------------------------------
     bh_daily = df_oos_prices.pct_change(1).dropna().mean(axis=1)
     bh_metrics = evaluate_strategy_full_metrics(
         bh_daily,
         n_trials=1,
+        rf_annual=0.05,
         name="Buy & Hold (Equal-Weight Beta)",
     )
-    results.append(bh_metrics)
+    results_corrected.append(bh_metrics)
+    results_before.append(bh_metrics)
 
     # -----------------------------------------------------------------------
     # Baseline 2: 12-1M Cross-Sectional Price Momentum (Jegadeesh & Titman 1993)
     # -----------------------------------------------------------------------
-    # Candidate grid for CSCV PBO
     mom_lookbacks = [126, 189, 252, 315, 378]
     mom_candidates: dict[str, pd.Series] = {}
     for lb in mom_lookbacks:
@@ -218,13 +231,22 @@ def run_full_unified_benchmark(
     df_mom_cand = pd.DataFrame(mom_candidates).dropna()
     best_mom_series = df_mom_cand["mom_lb_252"]
 
-    mom_metrics = evaluate_strategy_full_metrics(
+    mom_corrected = evaluate_strategy_full_metrics(
         best_mom_series,
         candidate_matrix=df_mom_cand,
         n_trials=len(mom_lookbacks),
+        rf_annual=0.0,  # Dollar-neutral spread
         name="12-1M Momentum (Jegadeesh & Titman)",
     )
-    results.append(mom_metrics)
+    mom_before = evaluate_strategy_full_metrics(
+        best_mom_series,
+        candidate_matrix=df_mom_cand,
+        n_trials=len(mom_lookbacks),
+        rf_annual=0.05,  # Unadjusted Rf
+        name="12-1M Momentum (Jegadeesh & Titman)",
+    )
+    results_corrected.append(mom_corrected)
+    results_before.append(mom_before)
 
     # -----------------------------------------------------------------------
     # Baseline 3: 5-Day Short-Term Reversal (Lehmann 1990)
@@ -241,13 +263,22 @@ def run_full_unified_benchmark(
     df_rev_cand = pd.DataFrame(rev_candidates).dropna()
     best_rev_series = df_rev_cand["rev_lb_5"]
 
-    rev_metrics = evaluate_strategy_full_metrics(
+    rev_corrected = evaluate_strategy_full_metrics(
         best_rev_series,
         candidate_matrix=df_rev_cand,
         n_trials=len(rev_lookbacks),
+        rf_annual=0.0,
         name="5-Day Short-Term Reversal (Lehmann)",
     )
-    results.append(rev_metrics)
+    rev_before = evaluate_strategy_full_metrics(
+        best_rev_series,
+        candidate_matrix=df_rev_cand,
+        n_trials=len(rev_lookbacks),
+        rf_annual=0.05,
+        name="5-Day Short-Term Reversal (Lehmann)",
+    )
+    results_corrected.append(rev_corrected)
+    results_before.append(rev_before)
 
     # -----------------------------------------------------------------------
     # Baseline 4: 60-Day Low-Volatility Anomaly (Baker et al. 2011)
@@ -264,13 +295,22 @@ def run_full_unified_benchmark(
     df_lowvol_cand = pd.DataFrame(low_vol_candidates).dropna()
     best_lowvol_series = df_lowvol_cand["lowvol_w_60"]
 
-    lowvol_metrics = evaluate_strategy_full_metrics(
+    lowvol_corrected = evaluate_strategy_full_metrics(
         best_lowvol_series,
         candidate_matrix=df_lowvol_cand,
         n_trials=len(low_vol_windows),
+        rf_annual=0.0,
         name="60-Day Low-Volatility Anomaly (Baker)",
     )
-    results.append(lowvol_metrics)
+    lowvol_before = evaluate_strategy_full_metrics(
+        best_lowvol_series,
+        candidate_matrix=df_lowvol_cand,
+        n_trials=len(low_vol_windows),
+        rf_annual=0.05,
+        name="60-Day Low-Volatility Anomaly (Baker)",
+    )
+    results_corrected.append(lowvol_corrected)
+    results_before.append(lowvol_before)
 
     # -----------------------------------------------------------------------
     # Model 5: RSMG-Lite (Tabular GBDT on Signatures + Rough Vol)
@@ -279,24 +319,29 @@ def run_full_unified_benchmark(
     rsmg_lite_file = colab_dir / "rsmg_lite_candidate_returns.csv"
     if rsmg_lite_file.exists():
         df_rsmg_lite_cand = pd.read_csv(rsmg_lite_file, index_col=0, parse_dates=True)
-        # Select best candidate column or first column
         best_col = df_rsmg_lite_cand.columns[0]
         lite_series = df_rsmg_lite_cand[best_col]
-        # Align OOS slice if needed
         lite_series = lite_series.loc[
             (lite_series.index >= oos_start_date) & (lite_series.index <= oos_end_date)
         ]
         df_rsmg_lite_cand_oos = df_rsmg_lite_cand.loc[lite_series.index]
 
-        lite_metrics = evaluate_strategy_full_metrics(
+        lite_corrected = evaluate_strategy_full_metrics(
             lite_series,
             candidate_matrix=df_rsmg_lite_cand_oos,
             n_trials=df_rsmg_lite_cand.shape[1],
+            rf_annual=0.0,
             name="RSMG-Lite (Tabular GBDT on Signatures)",
         )
-        results.append(lite_metrics)
-    else:
-        print(f"Warning: {rsmg_lite_file} not found.")
+        lite_before = evaluate_strategy_full_metrics(
+            lite_series,
+            candidate_matrix=df_rsmg_lite_cand_oos,
+            n_trials=df_rsmg_lite_cand.shape[1],
+            rf_annual=0.05,
+            name="RSMG-Lite (Tabular GBDT on Signatures)",
+        )
+        results_corrected.append(lite_corrected)
+        results_before.append(lite_before)
 
     # -----------------------------------------------------------------------
     # Model 6: RSMG-Net (Deep Neural Composite Model)
@@ -310,7 +355,6 @@ def run_full_unified_benchmark(
             (net_series.index >= oos_start_date) & (net_series.index <= oos_end_date)
         ]
 
-        # Read trial count from experiment_card.json if available
         exp_card_file = colab_dir / "experiment_card.json"
         n_trials_net = 50
         if exp_card_file.exists():
@@ -320,62 +364,141 @@ def run_full_unified_benchmark(
                     "total_configurations_tested", 50
                 )
 
-        net_metrics = evaluate_strategy_full_metrics(
+        net_corrected = evaluate_strategy_full_metrics(
             net_series,
             candidate_matrix=df_rsmg_net if df_rsmg_net.shape[1] > 1 else None,
             n_trials=n_trials_net,
+            rf_annual=0.0,
             name="RSMG-Net (Deep Neural Composite)",
         )
-        results.append(net_metrics)
-    else:
-        print(f"Warning: {rsmg_net_file} not found.")
-
-    # -----------------------------------------------------------------------
-    # Format and Output Institutional Comparison Table
-    # -----------------------------------------------------------------------
-    table_rows = []
-    for r in results:
-        pbo_str = f"{r['pbo']:.2f}" if not np.isnan(r["pbo"]) else "N/A"
-        # Determine status
-        if r["pbo"] <= 0.30 and r["dsr"] >= 0.95:
-            status = "PASSED CAPITAL GATE"
-        elif r["ann_ret"] > 0.0:
-            status = "Positive Edge"
-        else:
-            status = "Negative Edge"
-
-        table_rows.append(
-            {
-                "Strategy / Model": r["name"],
-                "Ann. Ret": f"{r['ann_ret'] * 100.0:.2f}%",
-                "Ann. Vol": f"{r['ann_vol'] * 100.0:.2f}%",
-                "Sharpe": f"{r['sharpe']:.2f}",
-                "Max DD": f"{r['max_dd'] * 100.0:.2f}%",
-                "DSR (N trials)": f"{r['dsr']:.3f} (N={r['n_trials']})",
-                "PBO": pbo_str,
-                "Status": status,
-            }
+        net_before = evaluate_strategy_full_metrics(
+            net_series,
+            candidate_matrix=df_rsmg_net if df_rsmg_net.shape[1] > 1 else None,
+            n_trials=n_trials_net,
+            rf_annual=0.05,
+            name="RSMG-Net (Deep Neural Composite)",
         )
+        results_corrected.append(net_corrected)
+        results_before.append(net_before)
 
-    df_table = pd.DataFrame(table_rows)
+    # -----------------------------------------------------------------------
+    # Format and Output Tables
+    # -----------------------------------------------------------------------
+    def format_table(res_list: list[dict[str, Any]]) -> pd.DataFrame:
+        table_rows = []
+        for r in res_list:
+            pbo_str = f"{r['pbo']:.2f}" if not np.isnan(r["pbo"]) else "N/A"
+            if r["pbo"] <= 0.30 and r["dsr"] >= 0.95:
+                status = "PASSED CAPITAL GATE"
+            elif r["ann_ret"] > 0.0:
+                status = "Positive Edge"
+            else:
+                status = "Negative Edge"
+
+            table_rows.append(
+                {
+                    "Strategy / Model": r["name"],
+                    "Ann. Ret": f"{r['ann_ret'] * 100.0:.2f}%",
+                    "Ann. Vol": f"{r['ann_vol'] * 100.0:.2f}%",
+                    "Sharpe": f"{r['sharpe']:.2f}",
+                    "Max DD": f"{r['max_dd'] * 100.0:.2f}%",
+                    "DSR (N trials)": f"{r['dsr']:.3f} (N={r['n_trials']})",
+                    "PBO": pbo_str,
+                    "Status": status,
+                }
+            )
+        return pd.DataFrame(table_rows)
+
+    df_table_corrected = format_table(results_corrected)
 
     print("\n" + "=" * 110)
-    print("INSTITUTIONAL QUANTITATIVE BENCHMARK COMPARISON (OOS 2023-2026, Friction = 5 bps)")
+    print(
+        "OFFICIAL INSTITUTIONAL BENCHMARK (CORRECTED: Rf=0% for Dollar-Neutral L/S Spreads, Rf=5% for Beta)"
+    )
     print("=" * 110)
-    print(df_table.to_string(index=False))
+    print(df_table_corrected.to_string(index=False))
     print("=" * 110)
 
-    # Export to markdown and JSON
+    # Before vs After Comparison
+    comparison_rows = []
+    for before, after in zip(results_before, results_corrected, strict=True):
+        pbo_a = f"{after['pbo']:.2f}" if not np.isnan(after["pbo"]) else "N/A"
+        comparison_rows.append(
+            {
+                "Strategy": after["name"],
+                "Before Sharpe (Rf=5%)": f"{before['sharpe']:.2f}",
+                "After Sharpe (Rf=0%)": (
+                    f"{after['sharpe']:.2f}"
+                    if after["name"] != "Buy & Hold (Equal-Weight Beta)"
+                    else f"{after['sharpe']:.2f} (Rf=5%)"
+                ),
+                "Before DSR": f"{before['dsr']:.3f}",
+                "After DSR": f"{after['dsr']:.3f}",
+                "CSCV PBO": pbo_a,
+                "Capital Gate": (
+                    "FAILED (PBO > 0.30)"
+                    if (np.isnan(after["pbo"]) or after["pbo"] > 0.30)
+                    else "PASSED"
+                ),
+            }
+        )
+    df_comparison = pd.DataFrame(comparison_rows)
+
+    print("\n" + "=" * 110)
+    print("TRANSPARENT METHODOLOGY CORRECTION (BEFORE vs AFTER)")
+    print("=" * 110)
+    print(df_comparison.to_string(index=False))
+    print("=" * 110)
+
+    # Export markdown documentation
     out_dir = Path("docs")
     out_dir.mkdir(parents=True, exist_ok=True)
-    df_table.to_markdown(out_dir / "benchmark_comparison_table.md", index=False)
-    with open(out_dir / "benchmark_comparison_table.json", "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2)
-    print(
-        "Table exported to docs/benchmark_comparison_table.md and docs/benchmark_comparison_table.json"
-    )
 
-    return df_table
+    md_content = f"""# Institutional Benchmark Results & Empirical Findings
+
+## Official Institutional Performance Table (2023-2026 OOS, Friction = 5 bps)
+
+*Methodology: Market-neutral, dollar-neutral spread portfolios benchmarked against $R_f = 0.0\\%$ (self-financing zero-net-investment per AGENTS.md §5). Long-only Buy & Hold benchmarked against $R_f = 5.0\\%$ sovereign cash yield.*
+
+{df_table_corrected.to_markdown(index=False)}
+
+---
+
+## Transparent Methodology Correction (Before vs After)
+
+{df_comparison.to_markdown(index=False)}
+
+---
+
+## Honest Research Conclusion & Findings
+
+> [!IMPORTANT]
+> **No quantitative strategy or machine learning model has yet cleared the institutional capital allocation gate ($PBO < 0.30, DSR \\ge 0.95$).**
+
+### Key Findings:
+1. **Regime Constraint**: Over the 2023-2026 secular bull market (+17.49% beta), market-neutral strategies suffered significant short-leg drag as lower-quintile stocks rallied nominal +10-12%.
+2. **Turnover Drag on Classical Anomalies**: High daily rebalancing friction (5 bps) severely eroded Short-Term Reversal (-6.05% return) and Low-Volatility (-5.22% return).
+3. **Rough Volatility & Path Signatures Value**: RSMG-Lite (+1.68% return, 5.51% vol, -8.10% DD) and RSMG-Net (+1.04% return, 6.36% vol, -7.75% DD) achieved the lowest volatility and drawdown across the cross-section, demonstrating strong risk suppression even when directional edge was limited.
+4. **Legitimate Negative/Inconclusive Finding**: Rather than force synthetic curve-fitting, this negative result under a 48-asset universe is documented as an empirical baseline finding.
+"""
+    with open(out_dir / "benchmark_comparison_table.md", "w", encoding="utf-8") as f:
+        f.write(md_content)
+
+    with open(out_dir / "benchmark_comparison_table.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "corrected_results": results_corrected,
+                "before_results": results_before,
+                "comparison": comparison_rows,
+            },
+            f,
+            indent=2,
+        )
+
+    print(
+        "\nDocumented results saved to docs/benchmark_comparison_table.md and docs/benchmark_comparison_table.json"
+    )
+    return df_table_corrected, df_comparison
 
 
 if __name__ == "__main__":

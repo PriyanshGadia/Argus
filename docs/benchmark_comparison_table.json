@@ -1,68 +1,206 @@
-[
-  {
-    "name": "Buy & Hold (Equal-Weight Beta)",
-    "ann_ret": 0.17486741052251523,
-    "ann_vol": 0.128903843164272,
-    "sharpe": 0.968686483329959,
-    "max_dd": -0.1643746776153838,
-    "psr": 0.9935061052596892,
-    "dsr": 0.9935061052596892,
-    "n_trials": 1,
-    "pbo": NaN
-  },
-  {
-    "name": "12-1M Momentum (Jegadeesh & Titman)",
-    "ann_ret": 0.0068791763690922835,
-    "ann_vol": 0.08179195066978072,
-    "sharpe": -0.5272013111045579,
-    "max_dd": -0.12265862783038545,
-    "psr": 0.5623443953986345,
-    "dsr": 0.1514118755370193,
-    "n_trials": 5,
-    "pbo": 0.5714285714285714
-  },
-  {
-    "name": "5-Day Short-Term Reversal (Lehmann)",
-    "ann_ret": -0.060533328757472464,
-    "ann_vol": 0.08254008316325284,
-    "sharpe": -1.3391472908847555,
-    "max_dd": -0.22211905004194257,
-    "psr": 0.09561604743286517,
-    "dsr": 0.007310364504399808,
-    "n_trials": 5,
-    "pbo": 0.6825396825396826
-  },
-  {
-    "name": "60-Day Low-Volatility Anomaly (Baker)",
-    "ann_ret": -0.052243448959871944,
-    "ann_vol": 0.08496060848692899,
-    "sharpe": -1.2034218066552793,
-    "max_dd": -0.2737201315116507,
-    "psr": 0.13363546033257312,
-    "dsr": 0.011975668670839485,
-    "n_trials": 5,
-    "pbo": 0.8214285714285714
-  },
-  {
-    "name": "RSMG-Lite (Tabular GBDT on Signatures)",
-    "ann_ret": 0.01683472680823037,
-    "ann_vol": 0.05512071224547483,
-    "sharpe": -0.6016844093753952,
-    "max_dd": -0.0810053478453175,
-    "psr": 0.7169384591239857,
-    "dsr": 0.38833801176331834,
-    "n_trials": 3,
-    "pbo": 0.8650793650793651
-  },
-  {
-    "name": "RSMG-Net (Deep Neural Composite)",
-    "ann_ret": 0.01035610081870057,
-    "ann_vol": 0.06358019814005778,
-    "sharpe": -0.6235258829167185,
-    "max_dd": -0.0775366768370209,
-    "psr": 0.6201699880334769,
-    "dsr": 0.02373902056037238,
-    "n_trials": 50,
-    "pbo": NaN
-  }
-]
+{
+  "corrected_results": [
+    {
+      "name": "Buy & Hold (Equal-Weight Beta)",
+      "ann_ret": 0.17486741052251523,
+      "ann_vol": 0.128903843164272,
+      "sharpe": 0.968686483329959,
+      "max_dd": -0.1643746776153838,
+      "psr": 0.9630327064360623,
+      "dsr": 0.9630327064360623,
+      "n_trials": 1,
+      "pbo": NaN,
+      "rf_used": 0.05
+    },
+    {
+      "name": "12-1M Momentum (Jegadeesh & Titman)",
+      "ann_ret": 0.0068791763690922835,
+      "ann_vol": 0.08179195066978072,
+      "sharpe": 0.08410578685017106,
+      "max_dd": -0.12265862783038545,
+      "psr": 0.5623443953986345,
+      "dsr": 0.1514118755370193,
+      "n_trials": 5,
+      "pbo": 0.5714285714285714,
+      "rf_used": 0.0
+    },
+    {
+      "name": "5-Day Short-Term Reversal (Lehmann)",
+      "ann_ret": -0.060533328757472464,
+      "ann_vol": 0.08254008316325284,
+      "sharpe": -0.7333810003286032,
+      "max_dd": -0.22211905004194257,
+      "psr": 0.09561604743286517,
+      "dsr": 0.007310364504399808,
+      "n_trials": 5,
+      "pbo": 0.6825396825396826,
+      "rf_used": 0.0
+    },
+    {
+      "name": "60-Day Low-Volatility Anomaly (Baker)",
+      "ann_ret": -0.052243448959871944,
+      "ann_vol": 0.08496060848692899,
+      "sharpe": -0.6149137805187622,
+      "max_dd": -0.2737201315116507,
+      "psr": 0.13363546033257312,
+      "dsr": 0.011975668670839485,
+      "n_trials": 5,
+      "pbo": 0.8214285714285714,
+      "rf_used": 0.0
+    },
+    {
+      "name": "RSMG-Lite (Tabular GBDT on Signatures)",
+      "ann_ret": 0.01683472680823037,
+      "ann_vol": 0.05512071224547483,
+      "sharpe": 0.30541562549588475,
+      "max_dd": -0.0810053478453175,
+      "psr": 0.7169384591239857,
+      "dsr": 0.38833801176331834,
+      "n_trials": 3,
+      "pbo": 0.8650793650793651,
+      "rf_used": 0.0
+    },
+    {
+      "name": "RSMG-Net (Deep Neural Composite)",
+      "ann_ret": 0.01035610081870057,
+      "ann_vol": 0.06358019814005778,
+      "sharpe": 0.16288248734122548,
+      "max_dd": -0.0775366768370209,
+      "psr": 0.6201699880334769,
+      "dsr": 0.02373902056037238,
+      "n_trials": 50,
+      "pbo": NaN,
+      "rf_used": 0.0
+    }
+  ],
+  "before_results": [
+    {
+      "name": "Buy & Hold (Equal-Weight Beta)",
+      "ann_ret": 0.17486741052251523,
+      "ann_vol": 0.128903843164272,
+      "sharpe": 0.968686483329959,
+      "max_dd": -0.1643746776153838,
+      "psr": 0.9630327064360623,
+      "dsr": 0.9630327064360623,
+      "n_trials": 1,
+      "pbo": NaN,
+      "rf_used": 0.05
+    },
+    {
+      "name": "12-1M Momentum (Jegadeesh & Titman)",
+      "ann_ret": 0.0068791763690922835,
+      "ann_vol": 0.08179195066978072,
+      "sharpe": -0.5272013111045579,
+      "max_dd": -0.12265862783038545,
+      "psr": 0.15646007509242726,
+      "dsr": 0.012955110244998047,
+      "n_trials": 5,
+      "pbo": 0.5595238095238095,
+      "rf_used": 0.05
+    },
+    {
+      "name": "5-Day Short-Term Reversal (Lehmann)",
+      "ann_ret": -0.060533328757472464,
+      "ann_vol": 0.08254008316325284,
+      "sharpe": -1.3391472908847555,
+      "max_dd": -0.22211905004194257,
+      "psr": 0.011503277665154507,
+      "dsr": 0.00039600597044751694,
+      "n_trials": 5,
+      "pbo": 0.6706349206349206,
+      "rf_used": 0.05
+    },
+    {
+      "name": "60-Day Low-Volatility Anomaly (Baker)",
+      "ann_ret": -0.052243448959871944,
+      "ann_vol": 0.08496060848692899,
+      "sharpe": -1.2034218066552793,
+      "max_dd": -0.2737201315116507,
+      "psr": 0.01855652662506846,
+      "dsr": 0.0007152521285169149,
+      "n_trials": 5,
+      "pbo": 0.8373015873015873,
+      "rf_used": 0.05
+    },
+    {
+      "name": "RSMG-Lite (Tabular GBDT on Signatures)",
+      "ann_ret": 0.01683472680823037,
+      "ann_vol": 0.05512071224547483,
+      "sharpe": -0.6016844093753952,
+      "max_dd": -0.0810053478453175,
+      "psr": 0.13380448973609455,
+      "dsr": 0.0256048146454874,
+      "n_trials": 3,
+      "pbo": 0.29365079365079366,
+      "rf_used": 0.05
+    },
+    {
+      "name": "RSMG-Net (Deep Neural Composite)",
+      "ann_ret": 0.01035610081870057,
+      "ann_vol": 0.06358019814005778,
+      "sharpe": -0.6235258829167185,
+      "max_dd": -0.0775366768370209,
+      "psr": 0.12819535955593964,
+      "dsr": 0.0003995926349042329,
+      "n_trials": 50,
+      "pbo": NaN,
+      "rf_used": 0.05
+    }
+  ],
+  "comparison": [
+    {
+      "Strategy": "Buy & Hold (Equal-Weight Beta)",
+      "Before Sharpe (Rf=5%)": "0.97",
+      "After Sharpe (Rf=0%)": "0.97 (Rf=5%)",
+      "Before DSR": "0.963",
+      "After DSR": "0.963",
+      "CSCV PBO": "N/A",
+      "Capital Gate": "FAILED (PBO > 0.30)"
+    },
+    {
+      "Strategy": "12-1M Momentum (Jegadeesh & Titman)",
+      "Before Sharpe (Rf=5%)": "-0.53",
+      "After Sharpe (Rf=0%)": "0.08",
+      "Before DSR": "0.013",
+      "After DSR": "0.151",
+      "CSCV PBO": "0.57",
+      "Capital Gate": "FAILED (PBO > 0.30)"
+    },
+    {
+      "Strategy": "5-Day Short-Term Reversal (Lehmann)",
+      "Before Sharpe (Rf=5%)": "-1.34",
+      "After Sharpe (Rf=0%)": "-0.73",
+      "Before DSR": "0.000",
+      "After DSR": "0.007",
+      "CSCV PBO": "0.68",
+      "Capital Gate": "FAILED (PBO > 0.30)"
+    },
+    {
+      "Strategy": "60-Day Low-Volatility Anomaly (Baker)",
+      "Before Sharpe (Rf=5%)": "-1.20",
+      "After Sharpe (Rf=0%)": "-0.61",
+      "Before DSR": "0.001",
+      "After DSR": "0.012",
+      "CSCV PBO": "0.82",
+      "Capital Gate": "FAILED (PBO > 0.30)"
+    },
+    {
+      "Strategy": "RSMG-Lite (Tabular GBDT on Signatures)",
+      "Before Sharpe (Rf=5%)": "-0.60",
+      "After Sharpe (Rf=0%)": "0.31",
+      "Before DSR": "0.026",
+      "After DSR": "0.388",
+      "CSCV PBO": "0.87",
+      "Capital Gate": "FAILED (PBO > 0.30)"
+    },
+    {
+      "Strategy": "RSMG-Net (Deep Neural Composite)",
+      "Before Sharpe (Rf=5%)": "-0.62",
+      "After Sharpe (Rf=0%)": "0.16",
+      "Before DSR": "0.000",
+      "After DSR": "0.024",
+      "CSCV PBO": "N/A",
+      "Capital Gate": "FAILED (PBO > 0.30)"
+    }
+  ]
+}

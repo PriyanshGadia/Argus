@@ -319,7 +319,14 @@ class RSMGLiteTrainer:
         y_ret_train = fwd_returns_all[train_sample_mask]
         y_dir_train = binary_dir_all[train_sample_mask]
 
-        model = RSMGLiteModel(**self.params)
+        model = RSMGLiteModel(
+            max_iter=int(self.params["max_iter"]),
+            max_depth=int(self.params["max_depth"]),
+            learning_rate=float(self.params["learning_rate"]),
+            min_samples_leaf=int(self.params["min_samples_leaf"]),
+            l2_regularization=float(self.params["l2_regularization"]),
+            random_state=int(self.params["random_state"]),
+        )
         model.fit(x_train, y_ret_train, y_dir_train)
 
         # 3. Out-of-Sample Predictions & Strategy Returns
@@ -468,7 +475,14 @@ class RSMGLiteNestedCV:
         best_params = self.param_grid[0]
 
         for _cfg_idx, cfg in enumerate(self.param_grid):
-            m = RSMGLiteModel(**cfg, random_state=self.random_state)
+            m = RSMGLiteModel(
+                max_iter=int(cfg["max_iter"]),
+                max_depth=int(cfg["max_depth"]),
+                learning_rate=float(cfg["learning_rate"]),
+                min_samples_leaf=int(cfg["min_samples_leaf"]),
+                l2_regularization=float(cfg["l2_regularization"]),
+                random_state=self.random_state,
+            )
             m.fit(x_sub_train, y_ret_sub_train, y_dir_sub_train)
 
             # In-sample validation score
@@ -490,7 +504,14 @@ class RSMGLiteNestedCV:
                 best_params = cfg
 
         # 2. Re-fit best configuration on full in-sample and evaluate OOS
-        trainer = RSMGLiteTrainer(**best_params, random_state=self.random_state)
+        trainer = RSMGLiteTrainer(
+            max_iter=int(best_params["max_iter"]),
+            max_depth=int(best_params["max_depth"]),
+            learning_rate=float(best_params["learning_rate"]),
+            min_samples_leaf=int(best_params["min_samples_leaf"]),
+            l2_regularization=float(best_params["l2_regularization"]),
+            random_state=self.random_state,
+        )
         res = trainer.train_and_evaluate(data, train_indices, val_indices)
 
         search_summary = {

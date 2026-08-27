@@ -126,6 +126,10 @@ the follow-up question.
   of defect.
 - NAV reconciliation tolerance thresholds must be a named, configurable constant, never
   hardcoded inline in the reconciliation function.
+- **Benchmark & Risk-Free Rate Convention:**
+  * **Market-Neutral / Dollar-Neutral Spread Portfolios** ($\sum w_i = 0$): The benchmark hurdle rate is strictly **$R_f = 0.0\%$**, conforming to standard academic literature (Fama-French, Jegadeesh & Titman 1993) where long positions are self-financed by short proceeds with zero net invested equity capital.
+  * **Directional / Long-Only / Net-Long Strategies** ($\sum w_i > 0$): The benchmark hurdle rate is the sovereign risk-free cash yield (e.g. **$R_f = 5.0\%$ annualized**, $R_f / 252$ daily), measuring true excess return over risk-free deposits.
+  * All reported Sharpe, DSR, and PSR numbers must explicitly state which convention ($R_f=0\%$ vs $R_f=5\%$) was applied.
 
 ---
 

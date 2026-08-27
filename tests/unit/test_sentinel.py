@@ -220,3 +220,65 @@ class TestSentinelRAGCopilot:
         assert "Refusal to Answer" in ans.answer
         assert len(ans.cited_rules) == 0
         assert "simulation only" in ans.disclaimer.lower()
+
+
+class TestEquityResearchNoteGenerator:
+    """Tests for 4-pillar Equity Research Note Generator."""
+
+    def test_curated_catalog_note_generation(self) -> None:
+        """Generating research note for Reliance should parse all 4 pillars and disclaimer."""
+        from argus_sentinel.research.generator import EquityResearchNoteGenerator
+
+        gen = EquityResearchNoteGenerator(use_online_yfinance=False)
+        note = gen.generate_note("RELIANCE.NS")
+
+        assert note.symbol == "RELIANCE.NS"
+        assert note.company_name == "Reliance Industries Limited"
+        assert note.fundamentals.revenue_growth_yoy == 10.8
+        assert note.fundamentals.operating_margin == 17.5
+        assert note.valuation.pe_ratio == 26.4
+        assert len(note.pillars.pillar_3_catalysts) >= 3
+        assert len(note.pillars.pillar_4_risks) >= 3
+        assert "Decision-support simulation only" in note.disclaimer
+
+        md = note.to_markdown()
+        assert "## Pillar 1: Fundamental Profile & Business Quality" in md
+        assert "## Pillar 2: Valuation Multiples & Historical Bands" in md
+        assert "## Pillar 3: Key Operational & Macro Catalysts" in md
+        assert "## Pillar 4: Primary Downside & Regulatory Risks" in md
+
+    def test_dynamic_fallback_for_unknown_symbol(self) -> None:
+        """Unknown ticker should gracefully synthesize default financial metrics without crashing."""
+        from argus_sentinel.research.generator import EquityResearchNoteGenerator
+
+        gen = EquityResearchNoteGenerator(use_online_yfinance=False)
+        note = gen.generate_note("UNKNOWN_CORP.NS")
+
+        assert note.symbol == "UNKNOWN_CORP.NS"
+        assert note.fundamentals.operating_margin == 18.0
+        assert note.valuation.valuation_verdict != ""
+        assert len(note.pillars.pillar_3_catalysts) >= 1
+
+
+class TestInvestorTearSheetGenerator:
+    """Tests for institutional Investor Tear-Sheet generation."""
+
+    def test_tearsheet_html_and_data_generation(self) -> None:
+        """Generating tear-sheet should format all KPIs, holdings, and compliance seals."""
+        from argus_sentinel.reports.tearsheet import InvestorTearSheetGenerator
+
+        gen = InvestorTearSheetGenerator(fund_name="Argus Alpha Master Fund")
+        data = gen.build_sample_tearsheet_data()
+
+        assert data.fund_name == "Argus Alpha Master Fund"
+        assert data.ann_return_pct == 1.68
+        assert data.ann_volatility_pct == 5.51
+        assert data.sharpe_ratio == 0.31
+        assert len(data.top_holdings) == 10
+        assert data.sebi_concentration_passed is True
+
+        html = gen.render_html(data)
+        assert "AIF CAT-III TEARSHEET" in html
+        assert "Argus Alpha Master Fund" in html
+        assert "Reliance Industries Ltd" in html
+        assert "Decision-support simulation only" in html
