@@ -1,0 +1,22 @@
+[project]
+name = "argus-core"
+version = "0.1.0"
+description = "Argus shared core — config, DB engine, ORM models, schemas"
+authors = [
+    { name = "Priyansh Gadia", email = "p.gadia@op.iitg.ac.in" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "sqlalchemy>=2.0,<3.0",
+    "psycopg[binary]>=3.1,<4.0",
+    "alembic>=1.13,<2.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3,<3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["argus_core"]

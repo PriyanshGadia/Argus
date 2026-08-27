@@ -1,0 +1,18 @@
+{
+  "type": "REGULAR",
+  "settings": {
+    "instrumentType": "EQUITY",
+    "region": "IND",
+    "universe": "NSE500",
+    "delay": 1,
+    "decay": 3,
+    "neutralization": "SECTOR",
+    "truncation": 0.08,
+    "pasteurization": "ON",
+    "unitHandling": "VERIFY",
+    "nanHandling": "OFF",
+    "language": "FASTEXPR",
+    "visualization": false
+  },
+  "regular": "group_neutralize(rank(-1.0 * (high - low) / (close + 1e-4)) * ts_rank(close, 10), sector)"
+}

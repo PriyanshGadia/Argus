@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-08-27T11:57:51.221368+00:00",
+  "oos_period": "2023-01-01 to 2026-07-23",
+  "transaction_costs_bps": 5.0,
+  "results": [
+    {
+      "strategy_name": "Buy & Hold (Equal Weight Universe)",
+      "annualized_return": 0.0699662549808813,
+      "annualized_volatility": 0.13005472106236146,
+      "sharpe_ratio": 0.15352195458792678,
+      "max_drawdown": -0.1840113487207084,
+      "deflated_sharpe_ratio": 0.6127182363294785,
+      "probabilistic_sharpe_ratio": 0.6127182363294785,
+      "pbo": NaN,
+      "n_trials": 1
+    },
+    {
+      "strategy_name": "AQR TSMOM (12M)",
+      "annualized_return": 0.058533499375369204,
+      "annualized_volatility": 0.16299441895668404,
+      "sharpe_ratio": 0.05235454949925022,
+      "max_drawdown": -0.22995938997685375,
+      "deflated_sharpe_ratio": 0.06905688613237701,
+      "probabilistic_sharpe_ratio": 0.5360503228553616,
+      "pbo": 0.8714285714285714,
+      "n_trials": 10
+    },
+    {
+      "strategy_name": "RSMG-Lite (GBDT on Signatures + Rough Vol)",
+      "annualized_return": 0.05557029425103061,
+      "annualized_volatility": 0.07693360804677031,
+      "sharpe_ratio": 0.07240391283409295,
+      "max_drawdown": -0.08908110075491472,
+      "deflated_sharpe_ratio": 0.038760034347547774,
+      "probabilistic_sharpe_ratio": 0.5538412887437942,
+      "pbo": 0.5714285714285714,
+      "n_trials": 20
+    },
+    {
+      "strategy_name": "RSMG-Net (Rough Vol + Signatures + Mamba-3 + GAT + MoE)",
+      "annualized_return": -0.00520992430557371,
+      "annualized_volatility": 0.07529121978118135,
+      "sharpe_ratio": -0.7332850293305135,
+      "max_drawdown": -0.14603855053108827,
+      "deflated_sharpe_ratio": 0.0001492145443704191,
+      "probabilistic_sharpe_ratio": 0.0870615605784264,
+      "pbo": NaN,
+      "n_trials": 50
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "alpha_id": "WQ_ALPHA_01_PV_REVERSAL",
+    "name": "Price-Volume Surge Reversal",
+    "description": "Captures short-term overreaction when price moves on abnormally high volume.",
+    "region": "USA",
+    "universe": "TOP3000",
+    "code": "group_rank(-1.0 * ts_delta(close, 5) * (volume / ts_mean(volume, 20)), subindustry)",
+    "payload": {
+      "type": "REGULAR",
+      "settings": {
+        "instrumentType": "EQUITY",
+        "region": "USA",
+        "universe": "TOP3000",
+        "delay": 1,
+        "decay": 4,
+        "neutralization": "SUBINDUSTRY",
+        "truncation": 0.08,
+        "pasteurization": "ON",
+        "unitHandling": "VERIFY",
+        "nanHandling": "OFF",
+        "language": "FASTEXPR",
+        "visualization": false
+      },
+      "regular": "group_rank(-1.0 * ts_delta(close, 5) * (volume / ts_mean(volume, 20)), subindustry)"
+    }
+  },
+  {
+    "alpha_id": "WQ_ALPHA_02_ROUGH_VOL_SPREAD",
+    "name": "Short vs Long Term Volatility Ratio",
+    "description": "Exploits rough sub-diffusive volatility mean-reversion when short-term vol spikes relative to baseline.",
+    "region": "USA",
+    "universe": "TOP3000",
+    "code": "group_rank(-1.0 * (ts_std_dev(returns, 5) / (ts_std_dev(returns, 60) + 1e-4)), industry)",
+    "payload": {
+      "type": "REGULAR",
+      "settings": {
+        "instrumentType": "EQUITY",
+        "region": "USA",
+        "universe": "TOP3000",
+        "delay": 1,
+        "decay": 5,
+        "neutralization": "INDUSTRY",
+        "truncation": 0.08,
+        "pasteurization": "ON",
+        "unitHandling": "VERIFY",
+        "nanHandling": "OFF",
+        "language": "FASTEXPR",
+        "visualization": false
+      },
+      "regular": "group_rank(-1.0 * (ts_std_dev(returns, 5) / (ts_std_dev(returns, 60) + 1e-4)), industry)"
+    }
+  },
+  {
+    "alpha_id": "WQ_ALPHA_03_HL_RANGE_MEAN_REV",
+    "name": "Intraday High-Low Range Exhaustion",
+    "description": "Shorts assets experiencing extreme intraday range expansion near local swing highs.",
+    "region": "IND",
+    "universe": "NSE500",
+    "code": "group_neutralize(rank(-1.0 * (high - low) / (close + 1e-4)) * ts_rank(close, 10), sector)",
+    "payload": {
+      "type": "REGULAR",
+      "settings": {
+        "instrumentType": "EQUITY",
+        "region": "IND",
+        "universe": "NSE500",
+        "delay": 1,
+        "decay": 3,
+        "neutralization": "SECTOR",
+        "truncation": 0.08,
+        "pasteurization": "ON",
+        "unitHandling": "VERIFY",
+        "nanHandling": "OFF",
+        "language": "FASTEXPR",
+        "visualization": false
+      },
+      "regular": "group_neutralize(rank(-1.0 * (high - low) / (close + 1e-4)) * ts_rank(close, 10), sector)"
+    }
+  },
+  {
+    "alpha_id": "WQ_ALPHA_04_VW_MOMENTUM",
+    "name": "Decay-Linear Momentum Trend",
+    "description": "Volume-weighted continuous trend filter with subindustry neutralization.",
+    "region": "USA",
+    "universe": "TOP3000",
+    "code": "group_neutralize(ts_rank(close / (ts_decay_linear(close, 20) + 1e-4), 10), subindustry)",
+    "payload": {
+      "type": "REGULAR",
+      "settings": {
+        "instrumentType": "EQUITY",
+        "region": "USA",
+        "universe": "TOP3000",
+        "delay": 1,
+        "decay": 6,
+        "neutralization": "SUBINDUSTRY",
+        "truncation": 0.08,
+        "pasteurization": "ON",
+        "unitHandling": "VERIFY",
+        "nanHandling": "OFF",
+        "language": "FASTEXPR",
+        "visualization": false
+      },
+      "regular": "group_neutralize(ts_rank(close / (ts_decay_linear(close, 20) + 1e-4), 10), subindustry)"
+    }
+  }
+]
