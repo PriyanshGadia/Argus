@@ -1,204 +1,151 @@
-# 🏛️ The Story of Argus: A Down-Up Architectural Blueprint
-### *Explained for Everyone — From Ten-Year-Olds and Artists to Quantitative Engineers*
+# 🏛️ The Complete Architecture of Argus
+### *A Down-Up Mathematical, Algorithmic, and Code-Level Blueprint*
 
 **Author:** Priyansh Gadia  
 **Repository:** [github.com/PriyanshGadia/Argus](https://github.com/PriyanshGadia/Argus)  
-**LaTeX Source:** [`docs/architecture_guide/main.tex`](main.tex) | **BibTeX:** [`docs/architecture_guide/references.bib`](references.bib)
+**LaTeX Source:** [`docs/architecture_guide/main.tex`](main.tex) | **BibTeX:** [`docs/architecture_guide/references.bib`](references.bib)  
+**Local PDF Library:** [`docs/research/papers/`](../research/papers/) (19 Full-Text Seminal Papers)
 
 ---
 
-## 🌊 Chapter 1: The Grand Story & The Three Deadly Traps
+## 🌊 Chapter 1: The Grand Philosophy & Constitutional Governance
 
-### 1.1 The Metaphor of the Noisy Ocean and the Clockwork City
-
-> 🌊 **The Child and the Ocean:**
-> Imagine standing on a cliff watching the ocean. On the surface, thousands of tiny waves splash around completely randomly. If you look at one tiny splash, you cannot guess where the next droplet will land. That chaotic surface is like the stock market on any given second—people arguing, tweeting, buying groceries, selling shares, or panicking over news.
+### 1.1 The Ocean, The Lighthouse, and The Three Deadly Traps
+> 🌊 **Metaphor:** Imagine standing upon a jagged cliff overlooking an infinite ocean. On the surface, millions of tiny white droplets and foam bubbles splash around unpredictably. If you watch a single drop of spray, you cannot guess where the next droplet will land. That chaotic surface is the stock market on any given millisecond—millions of people reacting to rumors, tweets, breakfast coffee, panic, and greed.
 >
-> However, deep beneath those chaotic splashes, huge ocean currents move quietly. Tides rise and fall because of the moon. Cold underwater rivers flow from Antarctica to the equator. 
+> Deep beneath those chaotic waves, however, massive underwater currents flow quietly. The gravity of the moon pulls the tides. Deep Antarctic thermal currents travel across thousands of kilometers.
 >
-> **Argus** is like an ancient, hundred-eyed lighthouse built on that cliff. It does not try to guess which droplet of water will splash next. Instead, it measures the deep underwater currents, the temperature of the water, and the pull of the moon. And most importantly, it has a built-in rulebook and an honest clock: it never pretends it can predict the weather when the sea is too foggy.
+> **Argus** is named after *Argus Panoptes*—the mythological Greek giant with one hundred all-seeing eyes. Argus does not try to guess which droplet of foam will splash next. Instead, Argus uses mathematical physics, geometry, and strict regulatory law to measure the deep ocean currents, calculate the true risk of sea storms, and verify every action with an unbreakable digital wax seal.
 
-In quantitative finance, people build computer programs that analyze billions of historical data points to invest millions of dollars. Unfortunately, many of these systems fail spectacularly in real life because their creators fall into **Three Deadly Traps**:
-
-1. **The Magic Mirror Trap (Overfitting):** If you give a computer 10,000 knobs to turn and ask it to find a formula that made money in 2022, the computer will find one. But it didn't find a law of nature—it just memorized the noise, like a student who memorizes last year's exam answers and fails when one word changes (Bailey et al. 2014, López de Prado 2018).
-2. **The Rogue Captain Trap (Regulatory Violation):** Laws exist to protect investors' capital. If a computer buys too much of one company or borrows too much leverage, it can crash the fund or violate SEBI / IT-Act regulations.
-3. **The Silent Sphinx Trap (Black-Box ML):** Many modern AI models are opaque black boxes. They output numbers without explaining *why* in plain English. Institutional allocators will not trust capital to a machine that cannot explain its logic in terms of business fundamentals, cash flows, and risk factors.
-
----
-
-### 1.2 The Five Constitutional Directives of Argus
-
-1. **Never Fabricate a Result:** No synthetic backtest numbers or invented Sharpe ratios may ever be presented as real.
-2. **The Anti-Overfitting Capital Gate:** No model touches capital without passing strict Deflated Sharpe Ratio ($DSR \ge 0.95$) and Probability of Backtest Overfitting ($PBO < 0.30$) gates.
-3. **Money is Never a Float:** Currency is never represented as an IEEE 754 float. All monetary arithmetic uses `decimal.Decimal` with `ROUND_HALF_EVEN`.
-4. **Always Cite the Law with Effective Dates:** Every regulatory rule must cite specific sections, circulars, and 90-day verification timestamps.
-5. **Every Step Must Be Auditable:** Every trade and compliance check is permanently sealed into an immutable SHA-256 cryptographic hash chain.
+Quantitative trading failures almost always stem from **The Three Deadly Traps**:
+1. **The Magic Mirror Trap (Backtest Overfitting):** Memorizing historical noise rather than economic truth (Bailey et al. 2014).
+2. **The Rogue Captain Trap (Regulatory & Concentration Breach):** Violating statutory concentration or leverage caps (SEBI AIF Cat-III limits).
+3. **The Silent Sphinx Trap (Black-Box Explainability Gap):** Inability of deep learning models to produce plain-English fundamental business justifications.
 
 ---
 
-## ⏳ Chapter 2: The Physics of Time & Data (`argus-core` & `argus-data`)
-
-### 2.1 Why Money is Never a Float: The Baker's Breadcrumbs
-
-> 🍞 **The Baker and the Microscopic Crumb:**
-> If a baker slices a loaf of bread into 3 equal pieces, each piece is $1/3$. In regular computer math (called *floating point*), $1/3$ becomes `0.33333333333333331482...`. If you add those three slices back together, you get `0.9999999999999999`, not `1.0`! 
->
-> In video games, losing a microscopic crumb does not matter. But in an investment fund managing ₹100,000,000 (10 Crore Rupees), losing tiny crumbs on every trade creates tax errors, reconciliation failures with custodian banks, and legal liability.
-
-In `argus-core`, floating-point arithmetic is strictly prohibited for monetary values:
-```python
-# FORBIDDEN:
-price = 2950.50
-quantity = 100
-total = price * quantity  # Float rounding error hazard!
-
-# MANDATORY IN ARGUS:
-from decimal import Decimal, ROUND_HALF_EVEN
-price = Decimal("2950.50")
-quantity = Decimal("100")
-total = (price * quantity).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-```
+### 1.2 The 5 Constitutional Rules: `AGENTS.md`
+1. **Never Fabricate a Result:** Stubs or explicit errors are returned if real data is missing.
+2. **The Anti-Overfitting Capital Gate:** Models must clear $DSR \ge 0.95$ and $PBO < 0.30$ before capital allocation.
+3. **Money is Never an IEEE 754 Float:** All monetary arithmetic uses `decimal.Decimal` with `ROUND_HALF_EVEN`.
+4. **Every Regulatory Rule Must Be Versioned & Timestamped:** Rules include legal section citations and 90-day re-verification timers.
+5. **Immutable Cryptographic Audit Trail:** Every rebalance is hashed into an immutable SHA-256 HMAC chain.
 
 ---
 
-### 2.2 Fractional Differentiation: The Fading Diary
+## ⚙️ Chapter 2: Layer 0 — The Core Kernel (`packages/argus-core`)
 
-To feed stock prices into machine learning models, series must be **stationary** (meaning their mean and variance do not explode to infinity over time). 
-
-The traditional econometric approach was taking daily returns ($d=1$): $\Delta P_t = P_t - P_{t-1}$. But this erases all market memory—you know the asset moved $+1\%$ today, but not whether it is at an all-time high of ₹3,000 or recovering from a crash at ₹300.
-
-> 📖 **The Diary with Fading Ink:**
-> Imagine keeping a diary where yesterday's page is erased completely every night. You only know what happened today ($d=1$).
->
-> Now imagine a magical diary where yesterday's page is 90% clear, last week's page is 50% clear, and last year's page is faintly readable. You preserve the long-term context, but recent events are sharpest. That is **Fractional Differentiation** ($d \in (0, 1)$).
-
-Using the binomial expansion of the lag operator $(1-B)^d$:
-$$(1-B)^d = \sum_{k=0}^{\infty} (-1)^k \binom{d}{k} B^k = 1 - d B + \frac{d(d-1)}{2!} B^2 - \dots$$
-Argus solves for the optimal $d^* \approx 0.35 - 0.45$ that achieves Augmented Dickey-Fuller stationarity ($p < 0.05$) while preserving $>90\%$ of price memory (López de Prado 2018).
+- **`argus_core/config.py`:** Master configuration using Pydantic Settings (`ARGUS_` env prefix), TimescaleDB URI, Redis caching URI, and the `LIVE_TRADING_ENABLED=False` safety interlock.
+- **`argus_core/database.py`:** Asynchronous database engine using SQLAlchemy 2.0 and `asyncpg` connected to TimescaleDB hypertables.
+- **`argus_core/models.py`:** Canonical domain models:
+  - `AuditLedgerModel`: Relational ledger for sequence indices, previous hashes $H_{t-1}$, current hashes $H_t$, and HMAC signatures.
+  - `PortfolioPositionModel`: Institutional position tracker with exact `Decimal` quantities and prices.
+  - `RegulatoryRuleModel`: Structured rulebook metadata for compliance tracking.
 
 ---
 
-### 2.3 Triple-Barrier Labeling: The Three Stopwatches
+## ⏳ Chapter 3: Layer 1 — The Physics of Time & Data (`packages/argus-data`)
 
-Standard ML asks: *"Will the stock be higher 5 days from now?"*
-If the stock drops 50% on Day 2 (hitting your stop-loss) and recovers on Day 5, a naive model calls it a winner, but in real trading, you went bankrupt on Day 2.
+### 3.1 `features/fractional_diff.py`: The Fading Diary
+- **Problem:** Daily returns ($d=1$) make data stationary but destroy all historical memory.
+- **Solution:** Binomial expansion of the lag operator $(1-B)^d = \sum_{k=0}^\infty (-1)^k \binom{d}{k} B^k$.
+- **Implementation:** `get_weights_ffd` and `fractional_diff_ffd` find optimal $d^* \approx 0.35 - 0.45$, preserving $>90\%$ memory while passing ADF stationarity tests ($p < 0.05$).
 
-> ⏱️ **The Three Runners with Stopwatches:**
-> 1. **Upper Barrier (Take-Profit):** $U_t = P_t (1 + c_{\text{top}} \sigma_t) \implies \text{Label } +1$.
-> 2. **Lower Barrier (Stop-Loss):** $L_t = P_t (1 - c_{\text{bot}} \sigma_t) \implies \text{Label } -1$.
-> 3. **Vertical Barrier (Time Expiry):** $T_{\text{max}} = t + \tau \implies \text{Label } 0$.
+### 3.2 `features/labeling.py`: The Three Stopwatches
+- **Triple-Barrier Labeling:** Sets dynamic upper ceiling $U_t = P_t(1 + c_{\text{top}}\sigma_t)$, lower floor $L_t = P_t(1 - c_{\text{bot}}\sigma_t)$, and vertical time limit $T_{\text{max}} = t + \tau$.
+- **Meta-Labeling:** Primary model predicts direction ($s_t \in \{-1, +1\}$); Secondary model predicts probability of trade success $P(z_t = 1)$ to dynamically size positions.
 
-Whichever barrier is touched first defines the label.
+### 3.3 `features/rough_vol.py`: Silk vs. Sandpaper
+- **Generalized Hurst Exponent (GHE):** $\mathbb{E}[|\log \sigma_{t+\tau} - \log \sigma_t|^q] \approx C_q \tau^{q H(q)}$.
+- **Finding:** Financial volatility is rough ($H \approx 0.10 - 0.15 < 0.5$), exhibiting sub-diffusive mean-reversion (Gatheral et al. 2018).
 
----
+### 3.4 `features/path_signatures.py`: Geometric Path Signatures
+- **Iterated Path Integrals:** $S(X)^k_{0,T} = \int_{0 < u_1 < \dots < u_k < T} dX_{u_1}^{i_1} \dots dX_{u_k}^{i_k}$.
+- **Lévy Area:** $\mathbb{A}^{i,j} = \frac{1}{2} \int (X_t^i dX_t^j - X_t^j dX_t^i)$ detects price-volume accumulation and distribution geometries in linear time via Chen's Identity.
 
-### 2.4 Rough Volatility: Why Markets are Sandpaper, Not Silk
+### 3.5 `validation/cpcv.py`: The Honest Time Machine
+- **Combinatorial Purged Cross-Validation:** Partitions $N$ chronological groups into $\binom{N}{k}$ combinations with event-purging and post-test embargo buffers to eliminate lookahead leakage.
 
-For 50 years, Black-Scholes and classical finance assumed volatility was a smooth Brownian motion with Hurst parameter $H = 0.5$. In 2018, Gatheral, Jaisson, and Rosenbaum analyzed high-frequency order books and proved that **volatility is rough** ($H \approx 0.10 - 0.15$).
-
-> 🪵 **Silk vs. Sandpaper:**
-> Smooth silk ($H = 0.5$) has gentle waves. Sandpaper ($H = 0.1$) is full of microscopic, jagged teeth. When volatility is rough, extreme spikes happen much faster than classical models predict, but they also pull back rapidly in sub-diffusive mean-reversion.
-
-Argus estimates roughness using the Generalized Hurst Exponent (GHE):
-$$\mathbb{E}\left[ |\log \sigma_{t+\tau} - \log \sigma_t|^q \right] \propto \tau^{q H(q)}$$
-
----
-
-### 2.5 Lead-Lag Path Signatures: The Signature of a Drawing
-
-> ✍️ **Recognizing Your Friend's Signature:**
-> If your friend signs their name, you can recognize it whether they sign fast, slow, large, or small, because you recognize the **order of loops, curves, and enclosed areas**.
->
-> A stock's price and volume path through time is a continuous curve. The **Path Signature** turns that continuous curve into a coordinate-free list of geometric numbers (length, area, twist) that captures the exact geometric shape of the price-volume movement (Lyons 1998, Chevyrev & Kalsi 2016).
-
-Level 2 terms compute the **Lévy Area**:
-$$\mathbb{A}^{i,j} = \frac{1}{2} \int (X_t^i dX_t^j - X_t^j dX_t^i)$$
-which measures the geometric area enclosed between price and volume to detect accumulation vs distribution.
+### 3.6 `validation/dsr.py` & `pbo.py`: Statistical Truth Mirrors
+- **Deflated Sharpe Ratio (DSR):** Multiple-testing correction accounting for trial count $N$, skewness $\hat{\gamma}_3$, and kurtosis $\hat{\gamma}_4$.
+- **CSCV PBO:** Combinatorial Symmetric Cross-Validation computing probability that optimal in-sample strategy ranks in the bottom half out-of-sample.
 
 ---
 
-## 🧠 Chapter 3: The Alpha Brain (`argus-alpha`)
+## 🧠 Chapter 4: Layer 2 — The Alpha Brain (`packages/argus-alpha`)
 
-### 3.1 RSMG-Net: Deep Neural Composite Architecture
+### 4.1 `models/rsmg_net.py`: Composite Deep Architecture
+1. **Path Signature Tensor Encoder:** Converts continuous price-volume streams into Level-2 signature tensors.
+2. **Selective State Spaces (Mamba-3):** $\mathcal{O}(T)$ linear-time recurrence with input-dependent selection $\Delta_t, B_t, C_t$ (Gu & Dao 2023).
+3. **Heterogeneous Graph Attention (GAT):** Multi-head attention across Sector, Supply Chain, and Correlation graphs.
+4. **Mixture of Regime Experts (MoE):** Top-2 gated routing between calm and volatile market regimes.
 
-1. **Path Signature Encoder:** Encodes rolling price-volume trajectories into Level-2 signature tensors.
-2. **Selective State Space (Mamba-3):** 
-   > 🕵️ **The Detective with a Dynamic Notepad:**
-   > A Transformer tries to hold 1,000 hours of video in memory at once ($\mathcal{O}(T^2)$). Mamba dynamically decides what to write in its notebook and what to ignore, processing continuous streams in linear time $\mathcal{O}(T)$ with constant memory (Gu & Dao 2023).
-3. **Heterogeneous Graph Attention (GAT):** Models inter-company connections across Sector classifications, Supply Chain relationships, and rolling Covariance graphs (Veličković et al. 2018).
-4. **Mixture of Regime Experts (MoE):** Routes inputs through specialized sub-networks trained for calm bull markets vs volatile turbulence.
+### 4.2 `models/rsmg_lite.py`: Tabular GBDT
+- Tabular `HistGradientBoostingRegressor` trained on flattened signatures, Hurst exponents, and FFD series. Avoids neural capacity overfitting on small sample universes ($+1.68\%$ net return, $5.51\%$ volatility).
 
----
-
-### 3.2 RSMG-Lite: Why the Simple Tree Won on Small Data
-
-When evaluated across 48 NIFTY equities over 3 years, deep neural capacity overfitted due to small sample size. **RSMG-Lite** (HistGradientBoosting on flattened signature and rough-vol features) delivered superior stability:
-- **Feature Attribution:** Rough Volatility ($40.4\%$), Fractional Diff ($26.8\%$), Path Signatures ($19.2\%$), Momentum ($13.6\%$).
-- **Performance:** $+1.68\%$ net annualized return, **$5.51\%$ volatility (vs $12.89\%$ benchmark)**, and max drawdown capped at **$-8.10\%$**.
+### 4.3 `models/canonical.py`: Control Baselines
+- 12-1M Momentum (Jegadeesh & Titman 1993), 5-Day Reversal (Lehmann 1990), 60-Day Low-Volatility Anomaly (Baker et al. 2011), and AQR TSMOM.
 
 ---
 
-### 3.3 The Anti-Overfitting Gate: Deflated Sharpe Ratio & PBO
+## ⚖️ Chapter 5: Layer 3 — Portfolio Construction (`packages/argus-portfolio`)
 
-If you test $N=50$ strategy configurations, the best backtest will look great by pure luck. The **Deflated Sharpe Ratio (DSR)** penalizes for multiple testing (Bailey & López de Prado 2014):
-$$\text{DSR} = \Phi\left( \frac{(\widehat{\text{SR}} - \text{SR}^*) \sqrt{T-1}}{\sqrt{1 - \hat{\gamma}_3 \widehat{\text{SR}} + \frac{\hat{\gamma}_4 - 1}{4} \widehat{\text{SR}}^2}} \right)$$
-where $\text{SR}^*$ incorporates the expected maximum Sharpe under $N$ trials.
+### 5.1 `hrp.py`: Hierarchical Risk Parity
+- **Tree Clustering:** Distance $d_{ij} = \sqrt{\frac{1}{2}(1 - \rho_{ij})}$.
+- **Quasi-Diagonalization:** Groups correlated assets along the covariance diagonal.
+- **Recursive Bisection:** Allocates risk inversely proportional to sub-cluster variance without matrix inversion $\Sigma^{-1}$.
 
----
+### 5.2 `kelly.py`: Meta-Gated Position Sizing
+- Continuous Kelly sizing $f^*_i = \frac{\mu_i - R_f}{\sigma_i^2} \cdot P(\text{Meta Model True})$, capped at $\le 9.5\%$ to guarantee SEBI $10\%$ concentration compliance.
 
-## ⚖️ Chapter 4: The Balancing Scales (`argus-portfolio`)
+### 5.3 `entropy_pooling.py`: Meucci Entropy Pooling
+- Minimizes Kullback-Leibler relative entropy $\sum q_j \ln(q_j / p_j)$ to incorporate subjective views without distorting baseline joint distributions.
 
-### 4.1 Hierarchical Risk Parity: The Family Tree of Risk
-
-Classical Markowitz Mean-Variance Optimization inverts a covariance matrix $\Sigma^{-1}$, which causes massive instability when assets are correlated.
-
-> 🌳 **The Family Tree:**
-> Instead of comparing 50 children at once, you group siblings into families, and families into neighborhoods. To allocate resources, you split between Family A and Family B based on total family risk, and each family splits internally. HRP never inverts a matrix! (López de Prado 2016).
-
-1. **Tree Clustering:** Distance $d_{ij} = \sqrt{\frac{1}{2}(1 - \rho_{ij})}$ with single-linkage clustering.
-2. **Quasi-Diagonalization:** Reorganizes covariance matrix rows/columns to cluster correlated assets along the diagonal.
-3. **Recursive Bisection:** Allocates capital down the dendrogram tree inversely proportional to sub-cluster variance.
+### 5.4 `execution.py`: Optimal Execution
+- Almgren-Chriss discrete trajectory minimization under temporary and permanent market impact; Avellaneda-Stoikov limit order book inventory skewing.
 
 ---
 
-### 4.2 Meta-Gated Kelly Sizing
+## 🛡️ Chapter 6: Layer 4 — RegTech Governance (`packages/argus-sentinel`)
 
-Calculates mathematically optimal capital fraction:
-$$f^* = \frac{\mu - R_f}{\sigma^2}$$
-gated by the probability that the meta-labeling model predicts a true trade, and clipped at $\le 9.5\%$ to enforce SEBI's $10\%$ statutory limit.
-
----
-
-## 🛡️ Chapter 5: The Law, The Seal & The Voice (`argus-sentinel`)
-
-### 5.1 SEBI Master Circular 2026 as Versioned Living Software
-Encodes 31 consolidated SEBI circulars and the Income Tax Act 2025 into typed records with 90-day verification timers.
-
-### 5.2 The Cryptographic Audit Ledger: Digital Wax Seal
-Every rebalance event is hashed into an immutable SHA-256 chain:
-$$H_t = \text{SHA-256}\left( H_{t-1} \parallel \text{CanonicalJSON}(e_t) \parallel \text{HMAC}_{\text{secret}}(e_t) \right)$$
-If any historical record is modified by even 1 cent, the entire subsequent chain breaks immediately.
-
-### 5.3 Automated 4-Pillar Equity Research & Tear-Sheets
-- **Pillars:** (1) Fundamentals & Business Quality, (2) Valuation Multiples vs Sector Bands, (3) Operational Catalysts, (4) Downside Risks.
-- **Reporting:** 2-page print-ready binary PDFs via ReportLab with zero native C-dependencies.
+- **`rules/sebi_cat3.py`:** SEBI Master Circular (June 2026) engine (10% single-entity concentration, 200% gross leverage ceiling, 90-day verification timers).
+- **`audit/ledger.py`:** Cryptographic SHA-256 HMAC hash chain: $H_t = \text{SHA-256}(H_{t-1} \parallel \text{CanonicalJSON}(e_t) \parallel \text{HMAC}_K(e_t))$.
+- **`research/generator.py`:** 4-Pillar Equity Research generator (Fundamentals, Valuation vs Sector Bands, Catalysts, Risks) backed by real accounting data (`data/fundamental_metrics.json`).
+- **`reports/tearsheet.py`:** Pure-Python ReportLab 2-page institutional PDF tear-sheet generator (`docs/investor_tearsheet.pdf`).
 
 ---
 
-## 📚 Chapter 6: The Master Bibliography & Reading List
+## 🖥️ Chapter 7: Layer 5 — Visual Cockpit & Scripts
 
-1. **Marcos López de Prado (2018):** *Advances in Financial Machine Learning*, Wiley.
-2. **Marcos López de Prado (2020):** *Machine Learning for Asset Managers*, Cambridge University Press.
-3. **David H. Bailey & Marcos López de Prado (2014):** *The Deflated Sharpe Ratio*, Journal of Financial Econometrics.
-4. **David H. Bailey et al. (2014):** *Pseudo-Mathematics and Financial Charlatanism*, Notices of the AMS.
-5. **Jim Gatheral, Thibault Jaisson, Mathieu Rosenbaum (2018):** *Volatility is Rough*, Quantitative Finance.
-6. **Terry Lyons (1998):** *Differential Equations Driven by Rough Paths*, Revista Matemática Iberoamericana.
-7. **Ilya Chevyrev & Andrey Kormilitzin (2016):** *A Primer on the Signature Method in Machine Learning*, arXiv:1603.03788.
-8. **Albert Gu & Tri Dao (2023):** *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*, arXiv:2312.00752.
-9. **Petar Veličković et al. (2018):** *Graph Attention Networks*, ICLR.
-10. **Shihao Gu, Bryan Kelly, Dacheng Xiu (2020):** *Empirical Asset Pricing via Machine Learning*, Review of Financial Studies.
-11. **Attilio Meucci (2008):** *Fully Flexible Views: Theory and Practice*, Risk.
-12. **Robert Almgren & Neil Chriss (2000):** *Optimal Execution of Portfolio Transactions*, Journal of Risk.
-13. **John L. Kelly Jr. (1956):** *A New Interpretation of Information Rate*, Bell System Technical Journal.
-14. **SEBI (June 2026):** *Master Circular for Alternative Investment Funds (AIFs)*.
-15. **Ministry of Finance (2025):** *Income Tax Act, 2025 (India)*.
+- **`apps/dashboard/app.py`:** 5-Tab interactive Streamlit portal (Executive NAV, HRP Allocations, SEBI Audit Seals, Research Hub, Tear-Sheet PDF export).
+- **`scripts/run_end_to_end_demo.py`:** Front-to-back orchestrated pipeline.
+- **`scripts/submit_brain_alphas.py` & `scripts/submit_numerai_predictions.py`:** Live tournament pipelines.
+- **`scripts/generate_case_study_pdf.py`:** Executive 1-page case study deliverable (`docs/Argus_Executive_Case_Study.pdf`).
+
+---
+
+## 📚 Chapter 8: The Master Research Library (19 Local PDFs)
+
+All 19 seminal papers and monographs are downloaded and verified in [`docs/research/papers/`](../research/papers/):
+
+| Category | Paper Title | Authors | Year | Local File |
+| :--- | :--- | :--- | :---: | :--- |
+| **Anti-Overfitting** | Pseudo-Mathematics and Financial Charlatanism | Bailey et al. | 2014 | [`Bailey_2014_Pseudo_Mathematics...pdf`](../research/papers/Bailey_2014_Pseudo_Mathematics_and_Financial_Charlatanism.pdf) |
+| **Anti-Overfitting** | The Deflated Sharpe Ratio | Bailey & López de Prado | 2014 | [`Bailey_LopezDePrado_2014_Deflated_Sharpe_Ratio.pdf`](../research/papers/Bailey_LopezDePrado_2014_Deflated_Sharpe_Ratio.pdf) |
+| **Anti-Overfitting** | The Probability of Backtest Overfitting | Bailey et al. | 2015 | [`Bailey_2015_Probability_of_Backtest_Overfitting.pdf`](../research/papers/Bailey_2015_Probability_of_Backtest_Overfitting.pdf) |
+| **Rough Volatility** | Volatility is Rough | Gatheral et al. | 2018 | [`Gatheral_Jaisson_Rosenbaum_2018_Volatility_is_Rough.pdf`](../research/papers/Gatheral_Jaisson_Rosenbaum_2018_Volatility_is_Rough.pdf) |
+| **Rough Volatility** | Pricing Under Rough Volatility | Bayer, Friz, Gatheral | 2016 | [`Bayer_Friz_Gatheral_2016_Pricing_Under_Rough_Volatility.pdf`](../research/papers/Bayer_Friz_Gatheral_2016_Pricing_Under_Rough_Volatility.pdf) |
+| **Signatures** | A Primer on the Signature Method in ML | Chevyrev & Kormilitzin | 2016 | [`Chevyrev_Kormilitzin_2016_Primer_on_Signature_Method.pdf`](../research/papers/Chevyrev_Kormilitzin_2016_Primer_on_Signature_Method.pdf) |
+| **Signatures** | Rough Paths, Signatures & Functions on Streams | Lyons | 2014 | [`Lyons_2014_Rough_Paths_Signatures_Modelling_Streams.pdf`](../research/papers/Lyons_2014_Rough_Paths_Signatures_Modelling_Streams.pdf) |
+| **Mamba** | Mamba: Linear-Time Selective State Spaces | Gu & Dao | 2023 | [`Gu_Dao_2023_Mamba_Selective_State_Spaces.pdf`](../research/papers/Gu_Dao_2023_Mamba_Selective_State_Spaces.pdf) |
+| **GNNs** | Graph Attention Networks (GAT) | Veličković et al. | 2018 | [`Velickovic_2018_Graph_Attention_Networks.pdf`](../research/papers/Velickovic_2018_Graph_Attention_Networks.pdf) |
+| **Asset Pricing** | Empirical Asset Pricing via Machine Learning | Gu, Kelly, Xiu | 2020 | [`Gu_Kelly_Xiu_2020_Empirical_Asset_Pricing_via_ML.pdf`](../research/papers/Gu_Kelly_Xiu_2020_Empirical_Asset_Pricing_via_ML.pdf) |
+| **Baselines** | Returns to Buying Winners and Selling Losers | Jegadeesh & Titman | 1993 | [`Jegadeesh_Titman_1993_Returns_to_Buying_Winners_and_Selling_Losers.pdf`](../research/papers/Jegadeesh_Titman_1993_Returns_to_Buying_Winners_and_Selling_Losers.pdf) |
+| **Baselines** | Fads, Martingales, and Market Efficiency | Lehmann | 1990 | [`Lehmann_1990_Fads_Martingales_and_Market_Efficiency.pdf`](../research/papers/Lehmann_1990_Fads_Martingales_and_Market_Efficiency.pdf) |
+| **Baselines** | Benchmarks as Limits to Arbitrage (Low-Vol) | Baker, Bradley, Wurgler | 2011 | [`Baker_Bradley_Wurgler_2011_Low_Volatility_Anomaly.pdf`](../research/papers/Baker_Bradley_Wurgler_2011_Low_Volatility_Anomaly.pdf) |
+| **Portfolio** | Building Diversified Portfolios (HRP) | López de Prado | 2016 | [`LopezDePrado_2016_Hierarchical_Risk_Parity.pdf`](../research/papers/LopezDePrado_2016_Hierarchical_Risk_Parity.pdf) |
+| **Portfolio** | Fully Flexible Views: Theory and Practice | Meucci | 2008 | [`Meucci_2008_Fully_Flexible_Views_Theory_and_Practice.pdf`](../research/papers/Meucci_2008_Fully_Flexible_Views_Theory_and_Practice.pdf) |
+| **Portfolio** | A New Interpretation of Information Rate | Kelly | 1956 | [`Kelly_1956_A_New_Interpretation_of_Information_Rate.pdf`](../research/papers/Kelly_1956_A_New_Interpretation_of_Information_Rate.pdf) |
+| **Execution** | Optimal Execution of Portfolio Transactions | Almgren & Chriss | 2000 | [`Almgren_Chriss_2000_Optimal_Execution_of_Portfolio_Transactions.pdf`](../research/papers/Almgren_Chriss_2000_Optimal_Execution_of_Portfolio_Transactions.pdf) |
+| **Execution** | High-Frequency Trading in a Limit Order Book | Avellaneda & Stoikov | 2008 | [`Avellaneda_Stoikov_2008_HFT_in_Limit_Order_Book.pdf`](../research/papers/Avellaneda_Stoikov_2008_HFT_in_Limit_Order_Book.pdf) |
+| **Governance** | Model Cards for Model Reporting | Mitchell et al. | 2019 | [`Mitchell_2019_Model_Cards_for_Model_Reporting.pdf`](../research/papers/Mitchell_2019_Model_Cards_for_Model_Reporting.pdf) |

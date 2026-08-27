@@ -1,0 +1,116 @@
+[
+  {
+    "filename": "Almgren_Chriss_2000_Optimal_Execution_of_Portfolio_Transactions.pdf",
+    "title": "Almgren Chriss 2000 Optimal Execution of Portfolio Transactions",
+    "category": "Optimal Execution & Microstructure",
+    "size_kb": 187
+  },
+  {
+    "filename": "Avellaneda_Stoikov_2008_HFT_in_Limit_Order_Book.pdf",
+    "title": "Avellaneda Stoikov 2008 HFT in Limit Order Book",
+    "category": "Optimal Execution & Microstructure",
+    "size_kb": 729
+  },
+  {
+    "filename": "Bailey_2014_Pseudo_Mathematics_and_Financial_Charlatanism.pdf",
+    "title": "Bailey 2014 Pseudo Mathematics and Financial Charlatanism",
+    "category": "Anti-Overfitting & Statistics",
+    "size_kb": 534
+  },
+  {
+    "filename": "Bailey_2015_Probability_of_Backtest_Overfitting.pdf",
+    "title": "Bailey 2015 Probability of Backtest Overfitting",
+    "category": "Anti-Overfitting & Statistics",
+    "size_kb": 193
+  },
+  {
+    "filename": "Bailey_LopezDePrado_2014_Deflated_Sharpe_Ratio.pdf",
+    "title": "Bailey LopezDePrado 2014 Deflated Sharpe Ratio",
+    "category": "Anti-Overfitting & Statistics",
+    "size_kb": 957
+  },
+  {
+    "filename": "Baker_Bradley_Wurgler_2011_Low_Volatility_Anomaly.pdf",
+    "title": "Baker Bradley Wurgler 2011 Low Volatility Anomaly",
+    "category": "Rough Volatility",
+    "size_kb": 288
+  },
+  {
+    "filename": "Bayer_Friz_Gatheral_2016_Pricing_Under_Rough_Volatility.pdf",
+    "title": "Bayer Friz Gatheral 2016 Pricing Under Rough Volatility",
+    "category": "Rough Volatility",
+    "size_kb": 622
+  },
+  {
+    "filename": "Chevyrev_Kormilitzin_2016_Primer_on_Signature_Method.pdf",
+    "title": "Chevyrev Kormilitzin 2016 Primer on Signature Method",
+    "category": "Rough Paths & Signatures",
+    "size_kb": 1322
+  },
+  {
+    "filename": "Gatheral_Jaisson_Rosenbaum_2018_Volatility_is_Rough.pdf",
+    "title": "Gatheral Jaisson Rosenbaum 2018 Volatility is Rough",
+    "category": "Rough Volatility",
+    "size_kb": 1551
+  },
+  {
+    "filename": "Gu_Dao_2023_Mamba_Selective_State_Spaces.pdf",
+    "title": "Gu Dao 2023 Mamba Selective State Spaces",
+    "category": "Sequence Models (Mamba)",
+    "size_kb": 1141
+  },
+  {
+    "filename": "Gu_Kelly_Xiu_2020_Empirical_Asset_Pricing_via_ML.pdf",
+    "title": "Gu Kelly Xiu 2020 Empirical Asset Pricing via ML",
+    "category": "Empirical Asset Pricing (ML)",
+    "size_kb": 111
+  },
+  {
+    "filename": "Jegadeesh_Titman_1993_Returns_to_Buying_Winners_and_Selling_Losers.pdf",
+    "title": "Jegadeesh Titman 1993 Returns to Buying Winners and Selling Losers",
+    "category": "Canonical Baselines (Momentum/Reversal/Low-Vol)",
+    "size_kb": 567
+  },
+  {
+    "filename": "Kelly_1956_A_New_Interpretation_of_Information_Rate.pdf",
+    "title": "Kelly 1956 A New Interpretation of Information Rate",
+    "category": "Portfolio Construction & Sizing",
+    "size_kb": 4367
+  },
+  {
+    "filename": "Lehmann_1990_Fads_Martingales_and_Market_Efficiency.pdf",
+    "title": "Lehmann 1990 Fads Martingales and Market Efficiency",
+    "category": "Canonical Baselines (Momentum/Reversal/Low-Vol)",
+    "size_kb": 896
+  },
+  {
+    "filename": "LopezDePrado_2016_Hierarchical_Risk_Parity.pdf",
+    "title": "LopezDePrado 2016 Hierarchical Risk Parity",
+    "category": "Portfolio Construction & Sizing",
+    "size_kb": 201
+  },
+  {
+    "filename": "Lyons_2014_Rough_Paths_Signatures_Modelling_Streams.pdf",
+    "title": "Lyons 2014 Rough Paths Signatures Modelling Streams",
+    "category": "Rough Volatility",
+    "size_kb": 928
+  },
+  {
+    "filename": "Meucci_2008_Fully_Flexible_Views_Theory_and_Practice.pdf",
+    "title": "Meucci 2008 Fully Flexible Views Theory and Practice",
+    "category": "Portfolio Construction & Sizing",
+    "size_kb": 308
+  },
+  {
+    "filename": "Mitchell_2019_Model_Cards_for_Model_Reporting.pdf",
+    "title": "Mitchell 2019 Model Cards for Model Reporting",
+    "category": "Model Governance & Integrity",
+    "size_kb": 972
+  },
+  {
+    "filename": "Velickovic_2018_Graph_Attention_Networks.pdf",
+    "title": "Velickovic 2018 Graph Attention Networks",
+    "category": "Graph Neural Networks (GAT)",
+    "size_kb": 1599
+  }
+]
