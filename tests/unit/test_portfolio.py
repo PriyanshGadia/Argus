@@ -89,3 +89,86 @@ class TestKelly:
         # High confidence -> positive allocation
         high_alloc = compute_meta_gated_kelly(meta_probability=0.70, prob_threshold=0.5)
         assert high_alloc > 0.0
+
+
+class TestMeucciEntropyPooling:
+    """Tests for Meucci Entropy Pooling framework."""
+
+    def test_entropy_pooling_uniform_prior(self, sample_returns_matrix: pd.DataFrame) -> None:
+        """With no constraints, posterior probabilities should equal prior uniform."""
+        from argus_portfolio.meucci import entropy_pooling
+
+        res = entropy_pooling(sample_returns_matrix)
+        assert np.isclose(res.relative_entropy, 0.0, atol=1e-6)
+        assert np.allclose(res.posterior_probabilities, res.prior_probabilities, atol=1e-5)
+        assert np.isclose(res.effective_scenarios, len(sample_returns_matrix), rtol=0.01)
+
+    def test_entropy_pooling_absolute_view(self, sample_returns_matrix: pd.DataFrame) -> None:
+        """Posterior mean should match target constraint for specified asset."""
+        from argus_portfolio.meucci import add_expected_return_view, entropy_pooling
+
+        target_mu = 0.002  # Bullish view on ASSET_1
+        a_eq, b_eq = add_expected_return_view(
+            sample_returns_matrix, asset_name="ASSET_1", target_mean=target_mu, view_type="eq"
+        )
+
+        res = entropy_pooling(sample_returns_matrix, a_eq=a_eq, b_eq=b_eq)
+        assert np.isclose(res.posterior_mean["ASSET_1"], target_mu, atol=1e-4)
+        assert res.relative_entropy > 0.0
+        assert np.isclose(np.sum(res.posterior_probabilities), 1.0)
+
+    def test_entropy_pooling_relative_view(self, sample_returns_matrix: pd.DataFrame) -> None:
+        """Posterior spread should reflect outperformance constraint."""
+        from argus_portfolio.meucci import add_relative_outperformance_view, entropy_pooling
+
+        target_spread = 0.0015
+        a_ineq, b_ineq = add_relative_outperformance_view(
+            sample_returns_matrix,
+            long_asset="ASSET_1",
+            short_asset="ASSET_2",
+            target_spread=target_spread,
+            view_type="ge",
+        )
+
+        res = entropy_pooling(sample_returns_matrix, a_ineq=a_ineq, b_ineq=b_ineq)
+        realized_spread = res.posterior_mean["ASSET_1"] - res.posterior_mean["ASSET_2"]
+        assert realized_spread >= target_spread - 1e-4
+
+
+class TestOptimalExecution:
+    """Tests for Almgren-Chriss and Avellaneda-Stoikov execution simulators."""
+
+    def test_almgren_chriss_trajectory_monotonic(self) -> None:
+        """Holdings trajectory should start at X_0 and monotonically decrease to 0."""
+        from argus_portfolio.execution.optimal_execution import compute_almgren_chriss_schedule
+
+        total_shares = 10000.0
+        sched = compute_almgren_chriss_schedule(
+            total_shares=total_shares,
+            total_time_hours=1.0,
+            n_intervals=10,
+            daily_volatility=0.015,
+            initial_price=150.0,
+        )
+        assert np.isclose(sched.holdings_trajectory[0], total_shares)
+        assert np.isclose(sched.holdings_trajectory[-1], 0.0)
+        assert np.isclose(np.sum(sched.trades_per_interval), total_shares)
+        # Monotonically decreasing
+        diffs = np.diff(sched.holdings_trajectory)
+        assert (diffs <= 1e-6).all()
+        assert sched.expected_shortfall > 0.0
+
+    def test_avellaneda_stoikov_inventory_skew(self) -> None:
+        """Positive inventory should skew reservation price and bid/ask downwards."""
+        from argus_portfolio.execution.optimal_execution import compute_avellaneda_stoikov_quotes
+
+        mid_p = 100.0
+        # Long inventory (q = +10) -> wants to sell -> lower reservation price
+        q_long = compute_avellaneda_stoikov_quotes(mid_price=mid_p, current_inventory=10.0)
+        assert q_long.reservation_price < mid_p
+        assert q_long.ask_spread < q_long.bid_spread  # Quotes tighter ask to offload inventory
+
+        # Short inventory (q = -10) -> wants to buy -> higher reservation price
+        q_short = compute_avellaneda_stoikov_quotes(mid_price=mid_p, current_inventory=-10.0)
+        assert q_short.reservation_price > mid_p
+        assert q_short.bid_spread < q_short.ask_spread  # Quotes tighter bid to buy back
