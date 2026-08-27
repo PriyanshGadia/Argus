@@ -5,7 +5,7 @@
     "description": "Captures short-term overreaction when price moves on abnormally high volume.",
     "region": "USA",
     "universe": "TOP3000",
-    "code": "group_rank(-1.0 * ts_delta(close, 5) * (volume / ts_mean(volume, 20)), subindustry)",
+    "code": "group_rank(-1.0 * ts_delta(close, 5) * (volume / (ts_mean(volume, 20) + 1e-4)), subindustry)",
     "payload": {
       "type": "REGULAR",
       "settings": {
@@ -22,7 +22,7 @@
         "language": "FASTEXPR",
         "visualization": false
       },
-      "regular": "group_rank(-1.0 * ts_delta(close, 5) * (volume / ts_mean(volume, 20)), subindustry)"
+      "regular": "group_rank(-1.0 * ts_delta(close, 5) * (volume / (ts_mean(volume, 20) + 1e-4)), subindustry)"
     }
   },
   {

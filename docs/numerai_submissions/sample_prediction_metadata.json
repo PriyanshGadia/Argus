@@ -1,0 +1,13 @@
+{
+  "tournament": "Numerai Classic",
+  "model_architecture": "RSMG-Lite (HistGradientBoosting on Rough Volatility & Path Signatures)",
+  "features": [
+    "GHE_Hurst",
+    "Signature_Levy_Area",
+    "Fractional_Diff_d04",
+    "Cross_Sectional_Rank"
+  ],
+  "target": "target_cyrus_v4_20d",
+  "generated_at": "2026-08-27T16:01:33.114145+00:00",
+  "status": "READY_FOR_UPLOAD"
+}

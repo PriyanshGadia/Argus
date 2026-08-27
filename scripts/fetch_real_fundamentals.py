@@ -15,21 +15,41 @@ Pulls authentic institutional accounting and valuation metrics:
 Caches results to `data/fundamental_metrics.json` for deterministic, zero-latency access.
 """
 
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import time
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import yfinance as yf
 
 # Key liquid constituents for the primary universe
 PRIMARY_NIFTY_UNIVERSE = [
-    "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "BHARTIARTL.NS", "LT.NS",
-    "INFY.NS", "ICICIBANK.NS", "ITC.NS", "HINDUNILVR.NS", "AXISBANK.NS",
-    "KOTAKBANK.NS", "SBIN.NS", "BAJFINANCE.NS", "MARUTI.NS", "SUNPHARMA.NS",
-    "TITAN.NS", "ULTRACEMCO.NS", "ASIANPAINT.NS", "NTPC.NS", "POWERGRID.NS",
-    "TATASTEEL.NS", "M&M.NS", "ADANIENT.NS", "ADANIPORTS.NS", "COALINDIA.NS",
+    "RELIANCE.NS",
+    "TCS.NS",
+    "HDFCBANK.NS",
+    "BHARTIARTL.NS",
+    "LT.NS",
+    "INFY.NS",
+    "ICICIBANK.NS",
+    "ITC.NS",
+    "HINDUNILVR.NS",
+    "AXISBANK.NS",
+    "KOTAKBANK.NS",
+    "SBIN.NS",
+    "BAJFINANCE.NS",
+    "MARUTI.NS",
+    "SUNPHARMA.NS",
+    "TITAN.NS",
+    "ULTRACEMCO.NS",
+    "ASIANPAINT.NS",
+    "NTPC.NS",
+    "POWERGRID.NS",
+    "TATASTEEL.NS",
+    "M&M.NS",
+    "ADANIENT.NS",
+    "ADANIPORTS.NS",
+    "COALINDIA.NS",
 ]
 
 
@@ -49,7 +69,9 @@ def fetch_ticker_fundamentals(symbol: str) -> dict[str, Any] | None:
         div_y = info.get("dividendYield", 0.0) * 100.0 if info.get("dividendYield") else 0.0
         roe = info.get("returnOnEquity", 0.0) * 100.0 if info.get("returnOnEquity") else 0.0
         roa = info.get("returnOnAssets", 0.0) * 100.0 if info.get("returnOnAssets") else 0.0
-        op_margin = info.get("operatingMargins", 0.0) * 100.0 if info.get("operatingMargins") else 0.0
+        op_margin = (
+            info.get("operatingMargins", 0.0) * 100.0 if info.get("operatingMargins") else 0.0
+        )
         profit_margin = info.get("profitMargins", 0.0) * 100.0 if info.get("profitMargins") else 0.0
         rev_growth = info.get("revenueGrowth", 0.0) * 100.0 if info.get("revenueGrowth") else 0.0
         de = info.get("debtToEquity", 0.0) / 100.0 if info.get("debtToEquity") else 0.0
@@ -72,7 +94,7 @@ def fetch_ticker_fundamentals(symbol: str) -> dict[str, Any] | None:
             "revenue_growth_yoy": round(float(rev_growth), 2),
             "debt_to_equity": round(float(de), 2),
             "business_summary": info.get("longBusinessSummary", "")[:300] + "...",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "fetched_at": datetime.now(UTC).isoformat(),
         }
     except Exception as e:
         print(f"Error fetching {symbol}: {e}")
@@ -95,7 +117,7 @@ def fetch_and_cache_all_fundamentals(
         data = fetch_ticker_fundamentals(sym)
         if data:
             results[sym] = data
-            pe_str = f"P/E: {data['pe_ratio']}x" if data['pe_ratio'] else "P/E: N/A"
+            pe_str = f"P/E: {data['pe_ratio']}x" if data["pe_ratio"] else "P/E: N/A"
             roe_str = f"ROE: {data['roe']}%"
             print(f" [OK] ({data['company_name'][:25]:<25} | {pe_str} | {roe_str})")
         else:

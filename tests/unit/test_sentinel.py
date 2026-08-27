@@ -1,6 +1,7 @@
 """Unit tests for argus_sentinel: Cryptographic Audit Ledger."""
 
 from datetime import UTC, datetime
+from typing import Any
 
 from argus_sentinel.audit.ledger import (
     AuditLedgerEngine,
@@ -228,7 +229,9 @@ class TestEquityResearchNoteGenerator:
         """Generating research note with catalog fallback should parse all 4 pillars and disclaimer."""
         from argus_sentinel.research.generator import EquityResearchNoteGenerator
 
-        gen = EquityResearchNoteGenerator(use_online_yfinance=False, metrics_cache_path="non_existent.json")
+        gen = EquityResearchNoteGenerator(
+            use_online_yfinance=False, metrics_cache_path="non_existent.json"
+        )
         note = gen.generate_note("RELIANCE.NS")
 
         assert note.symbol == "RELIANCE.NS"
@@ -262,7 +265,9 @@ class TestEquityResearchNoteGenerator:
         """Unknown ticker should gracefully synthesize default financial metrics without crashing."""
         from argus_sentinel.research.generator import EquityResearchNoteGenerator
 
-        gen = EquityResearchNoteGenerator(use_online_yfinance=False, metrics_cache_path="non_existent.json")
+        gen = EquityResearchNoteGenerator(
+            use_online_yfinance=False, metrics_cache_path="non_existent.json"
+        )
         note = gen.generate_note("UNKNOWN_CORP.NS")
 
         assert note.symbol == "UNKNOWN_CORP.NS"
@@ -296,6 +301,7 @@ class TestInvestorTearSheetGenerator:
     def test_reportlab_pdf_export(self, tmp_path: Any) -> None:
         """Generating standalone ReportLab PDF tear-sheet should create valid binary PDF."""
         from pathlib import Path
+
         from argus_sentinel.reports.tearsheet import InvestorTearSheetGenerator
 
         gen = InvestorTearSheetGenerator(fund_name="Argus Alpha Master Fund")

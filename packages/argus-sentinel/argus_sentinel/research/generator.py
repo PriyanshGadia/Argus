@@ -10,9 +10,9 @@ Integrates verified fundamental metrics from `data/fundamental_metrics.json` and
 Includes mandatory institutional disclaimer footer per AGENTS.md §6.
 """
 
+import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
-import json
 from pathlib import Path
 from typing import Any
 
@@ -348,12 +348,12 @@ class EquityResearchNote:
 
 | Metric | Company Value | Sector Median | Health Assessment |
 | :--- | :---: | :---: | :---: |
-| **Revenue Growth (YoY)** | {f.revenue_growth_yoy:+.1f}% | +10.0% | {'Robust' if f.revenue_growth_yoy >= 10.0 else 'Moderate'} |
-| **Operating Margin** | {f.operating_margin:.1f}% | 18.0% | {'Industry Leading' if f.operating_margin >= 20.0 else 'Stable'} |
-| **Net Profit Margin** | {f.net_margin:.1f}% | 12.0% | {'Strong' if f.net_margin >= 12.0 else 'Adequate'} |
-| **Return on Equity (ROE)** | {f.roe:.1f}% | 16.0% | {'High Quality' if f.roe >= 16.0 else 'Sub-par'} |
-| **Return on Capital (ROCE)**| {f.roce:.1f}% | 16.5% | {'Accretive' if f.roce >= 15.0 else 'Dilutive'} |
-| **Debt / Equity Ratio** | {f.debt_to_equity:.2f}x | 0.50x | {'Pristine Balance Sheet' if f.debt_to_equity < 0.3 else 'Leveraged'} |
+| **Revenue Growth (YoY)** | {f.revenue_growth_yoy:+.1f}% | +10.0% | {"Robust" if f.revenue_growth_yoy >= 10.0 else "Moderate"} |
+| **Operating Margin** | {f.operating_margin:.1f}% | 18.0% | {"Industry Leading" if f.operating_margin >= 20.0 else "Stable"} |
+| **Net Profit Margin** | {f.net_margin:.1f}% | 12.0% | {"Strong" if f.net_margin >= 12.0 else "Adequate"} |
+| **Return on Equity (ROE)** | {f.roe:.1f}% | 16.0% | {"High Quality" if f.roe >= 16.0 else "Sub-par"} |
+| **Return on Capital (ROCE)**| {f.roce:.1f}% | 16.5% | {"Accretive" if f.roce >= 15.0 else "Dilutive"} |
+| **Debt / Equity Ratio** | {f.debt_to_equity:.2f}x | 0.50x | {"Pristine Balance Sheet" if f.debt_to_equity < 0.3 else "Leveraged"} |
 
 ---
 
@@ -362,11 +362,11 @@ class EquityResearchNote:
 
 | Multiple | Value | Sector Median | Relative Stance |
 | :--- | :---: | :---: | :---: |
-| **Trailing P/E** | {v.pe_ratio:.1f}x | {v.sector_pe_median:.1f}x | {'Premium' if v.pe_ratio > v.sector_pe_median * 1.15 else ('Discount' if v.pe_ratio < v.sector_pe_median * 0.85 else 'In-Line')} |
-| **Forward P/E** | {v.forward_pe:.1f}x | — | {'Favorable' if v.forward_pe < v.pe_ratio else 'Elevated'} |
-| **Price / Book (P/B)** | {v.pb_ratio:.1f}x | 3.5x | {'Asset Premium' if v.pb_ratio > 4.0 else 'Fair'} |
-| **EV / EBITDA** | {v.ev_ebitda:.1f}x | 14.0x | {'Attractive' if v.ev_ebitda < 14.0 else 'Full'} |
-| **Dividend Yield** | {v.dividend_yield:.2f}% | 1.50% | {'High Yield' if v.dividend_yield >= 2.0 else 'Reinvestment Focus'} |
+| **Trailing P/E** | {v.pe_ratio:.1f}x | {v.sector_pe_median:.1f}x | {"Premium" if v.pe_ratio > v.sector_pe_median * 1.15 else ("Discount" if v.pe_ratio < v.sector_pe_median * 0.85 else "In-Line")} |
+| **Forward P/E** | {v.forward_pe:.1f}x | — | {"Favorable" if v.forward_pe < v.pe_ratio else "Elevated"} |
+| **Price / Book (P/B)** | {v.pb_ratio:.1f}x | 3.5x | {"Asset Premium" if v.pb_ratio > 4.0 else "Fair"} |
+| **EV / EBITDA** | {v.ev_ebitda:.1f}x | 14.0x | {"Attractive" if v.ev_ebitda < 14.0 else "Full"} |
+| **Dividend Yield** | {v.dividend_yield:.2f}% | 1.50% | {"High Yield" if v.dividend_yield >= 2.0 else "Reinvestment Focus"} |
 
 ---
 
@@ -455,29 +455,49 @@ class EquityResearchNoteGenerator:
         # 3. Fundamentals
         rev_growth = (
             (cached_entry.get("revenue_growth_yoy") if cached_entry else None)
-            or (fetched_info.get("revenueGrowth", 0.0) * 100.0 if fetched_info.get("revenueGrowth") is not None else None)
+            or (
+                fetched_info.get("revenueGrowth", 0.0) * 100.0
+                if fetched_info.get("revenueGrowth") is not None
+                else None
+            )
             or (catalog_entry["revenue_growth_yoy"] if catalog_entry else 10.0)
         )
         op_margin = (
             (cached_entry.get("operating_margin") if cached_entry else None)
-            or (fetched_info.get("operatingMargins", 0.0) * 100.0 if fetched_info.get("operatingMargins") is not None else None)
+            or (
+                fetched_info.get("operatingMargins", 0.0) * 100.0
+                if fetched_info.get("operatingMargins") is not None
+                else None
+            )
             or (catalog_entry["operating_margin"] if catalog_entry else 18.0)
         )
         net_margin = (
             (cached_entry.get("net_margin") if cached_entry else None)
-            or (fetched_info.get("profitMargins", 0.0) * 100.0 if fetched_info.get("profitMargins") is not None else None)
+            or (
+                fetched_info.get("profitMargins", 0.0) * 100.0
+                if fetched_info.get("profitMargins") is not None
+                else None
+            )
             or (catalog_entry["net_margin"] if catalog_entry else 12.0)
         )
         roe_val = (
             (cached_entry.get("roe") if cached_entry and cached_entry.get("roe", 0) > 0 else None)
-            or (fetched_info.get("returnOnEquity", 0.0) * 100.0 if fetched_info.get("returnOnEquity") is not None else None)
+            or (
+                fetched_info.get("returnOnEquity", 0.0) * 100.0
+                if fetched_info.get("returnOnEquity") is not None
+                else None
+            )
             or (catalog_entry["roe"] if catalog_entry else 16.0)
         )
         roe = float(roe_val) if roe_val and float(roe_val) > 0 else 15.0
         roce = catalog_entry["roce"] if catalog_entry else max(roe * 1.15, 16.5)
         de = (
             (cached_entry.get("debt_to_equity") if cached_entry else None)
-            or (fetched_info.get("debtToEquity", 0.0) / 100.0 if fetched_info.get("debtToEquity") is not None else None)
+            or (
+                fetched_info.get("debtToEquity", 0.0) / 100.0
+                if fetched_info.get("debtToEquity") is not None
+                else None
+            )
             or (catalog_entry["debt_to_equity"] if catalog_entry else 0.40)
         )
 
@@ -495,28 +515,48 @@ class EquityResearchNoteGenerator:
         sec_pe = sector_med["pe"]
 
         pe = (
-            (cached_entry.get("pe_ratio") if cached_entry and cached_entry.get("pe_ratio") else None)
+            (
+                cached_entry.get("pe_ratio")
+                if cached_entry and cached_entry.get("pe_ratio")
+                else None
+            )
             or fetched_info.get("trailingPE")
             or (catalog_entry["pe_ratio"] if catalog_entry else sec_pe)
         )
         fwd_pe = (
-            (cached_entry.get("forward_pe") if cached_entry and cached_entry.get("forward_pe") else None)
+            (
+                cached_entry.get("forward_pe")
+                if cached_entry and cached_entry.get("forward_pe")
+                else None
+            )
             or fetched_info.get("forwardPE")
             or (catalog_entry["forward_pe"] if catalog_entry else float(pe) * 0.9)
         )
         pb = (
-            (cached_entry.get("pb_ratio") if cached_entry and cached_entry.get("pb_ratio") else None)
+            (
+                cached_entry.get("pb_ratio")
+                if cached_entry and cached_entry.get("pb_ratio")
+                else None
+            )
             or fetched_info.get("priceToBook")
             or (catalog_entry["pb_ratio"] if catalog_entry else 3.5)
         )
         ev_ebitda = (
-            (cached_entry.get("ev_ebitda") if cached_entry and cached_entry.get("ev_ebitda") else None)
+            (
+                cached_entry.get("ev_ebitda")
+                if cached_entry and cached_entry.get("ev_ebitda")
+                else None
+            )
             or fetched_info.get("enterpriseToEbitda")
             or (catalog_entry["ev_ebitda"] if catalog_entry else 14.0)
         )
         div_y = (
             (cached_entry.get("dividend_yield") if cached_entry else None)
-            or (fetched_info.get("dividendYield", 0.0) * 100.0 if fetched_info.get("dividendYield") is not None else None)
+            or (
+                fetched_info.get("dividendYield", 0.0) * 100.0
+                if fetched_info.get("dividendYield") is not None
+                else None
+            )
             or (catalog_entry["dividend_yield"] if catalog_entry else 1.2)
         )
 

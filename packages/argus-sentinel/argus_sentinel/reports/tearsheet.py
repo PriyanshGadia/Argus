@@ -17,8 +17,14 @@ from typing import Any
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch
-from reportlab.platypus import HRFlowable, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    HRFlowable,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 MANDATORY_TEARSHEET_DISCLAIMER: str = (
     "Decision-support simulation only. Not legal, tax, or investment advice. "
@@ -93,16 +99,54 @@ class InvestorTearSheetGenerator:
         now_str = datetime.now(UTC).strftime("%B %Y")
 
         top_holdings = [
-            PortfolioHoldingRecord("TCS.NS", "Tata Consultancy Services Ltd", "Information Technology", 9.81, "LONG", 9810000.0),
+            PortfolioHoldingRecord(
+                "TCS.NS",
+                "Tata Consultancy Services Ltd",
+                "Information Technology",
+                9.81,
+                "LONG",
+                9810000.0,
+            ),
             PortfolioHoldingRecord("ITC.NS", "ITC Ltd", "Consumer Goods", 9.81, "LONG", 9810000.0),
-            PortfolioHoldingRecord("HINDUNILVR.NS", "Hindustan Unilever Ltd", "Consumer Goods", 9.81, "LONG", 9810000.0),
-            PortfolioHoldingRecord("SUNPHARMA.NS", "Sun Pharmaceutical Industries", "Healthcare", 8.34, "LONG", 8340000.0),
-            PortfolioHoldingRecord("BHARTIARTL.NS", "Bharti Airtel Ltd", "Telecommunications", 7.26, "LONG", 7260000.0),
-            PortfolioHoldingRecord("HDFCBANK.NS", "HDFC Bank Ltd", "Financial Services", 7.19, "LONG", 7190000.0),
-            PortfolioHoldingRecord("INFY.NS", "Infosys Ltd", "Information Technology", 7.15, "LONG", 7150000.0),
-            PortfolioHoldingRecord("KOTAKBANK.NS", "Kotak Mahindra Bank Ltd", "Financial Services", 6.39, "LONG", 6390000.0),
-            PortfolioHoldingRecord("RELIANCE.NS", "Reliance Industries Ltd", "Energy / Oil & Gas", 6.13, "LONG", 6130000.0),
-            PortfolioHoldingRecord("LT.NS", "Larsen & Toubro Ltd", "Infrastructure", 6.11, "LONG", 6110000.0),
+            PortfolioHoldingRecord(
+                "HINDUNILVR.NS", "Hindustan Unilever Ltd", "Consumer Goods", 9.81, "LONG", 9810000.0
+            ),
+            PortfolioHoldingRecord(
+                "SUNPHARMA.NS",
+                "Sun Pharmaceutical Industries",
+                "Healthcare",
+                8.34,
+                "LONG",
+                8340000.0,
+            ),
+            PortfolioHoldingRecord(
+                "BHARTIARTL.NS", "Bharti Airtel Ltd", "Telecommunications", 7.26, "LONG", 7260000.0
+            ),
+            PortfolioHoldingRecord(
+                "HDFCBANK.NS", "HDFC Bank Ltd", "Financial Services", 7.19, "LONG", 7190000.0
+            ),
+            PortfolioHoldingRecord(
+                "INFY.NS", "Infosys Ltd", "Information Technology", 7.15, "LONG", 7150000.0
+            ),
+            PortfolioHoldingRecord(
+                "KOTAKBANK.NS",
+                "Kotak Mahindra Bank Ltd",
+                "Financial Services",
+                6.39,
+                "LONG",
+                6390000.0,
+            ),
+            PortfolioHoldingRecord(
+                "RELIANCE.NS",
+                "Reliance Industries Ltd",
+                "Energy / Oil & Gas",
+                6.13,
+                "LONG",
+                6130000.0,
+            ),
+            PortfolioHoldingRecord(
+                "LT.NS", "Larsen & Toubro Ltd", "Infrastructure", 6.11, "LONG", 6110000.0
+            ),
         ]
 
         sectors = {
@@ -363,7 +407,7 @@ class InvestorTearSheetGenerator:
 <div class="grid-4">
     <div class="kpi-card">
         <div class="kpi-label">Annualized Return</div>
-        <div class="kpi-val" style="color: {'#16a34a' if data.ann_return_pct >= 0 else '#dc2626'};">
+        <div class="kpi-val" style="color: {"#16a34a" if data.ann_return_pct >= 0 else "#dc2626"};">
             {data.ann_return_pct:+.2f}%
         </div>
         <div class="kpi-sub">Net of 5 bps transaction costs</div>
@@ -412,13 +456,13 @@ class InvestorTearSheetGenerator:
 
         <div class="section-title">SEBI Regulatory & Audit Sentinel</div>
         <div class="compliance-seal">
-            <div class="compliance-card {'fail' if not data.sebi_concentration_passed else ''}">
+            <div class="compliance-card {"fail" if not data.sebi_concentration_passed else ""}">
                 <div class="compliance-text">Max 10% Limit<br><strong>PASSED</strong></div>
             </div>
-            <div class="compliance-card {'fail' if not data.sebi_leverage_passed else ''}">
+            <div class="compliance-card {"fail" if not data.sebi_leverage_passed else ""}">
                 <div class="compliance-text">200% Leverage<br><strong>PASSED</strong></div>
             </div>
-            <div class="compliance-card {'fail' if not data.audit_chain_verified else ''}">
+            <div class="compliance-card {"fail" if not data.audit_chain_verified else ""}">
                 <div class="compliance-text">SHA-256 Ledger<br><strong>VERIFIED</strong></div>
             </div>
         </div>
@@ -522,43 +566,53 @@ class InvestorTearSheetGenerator:
             )
         )
         elements.append(Spacer(1, 6))
-        elements.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#0f172a"), spaceAfter=8))
+        elements.append(
+            HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#0f172a"), spaceAfter=8)
+        )
 
         # 2. Validation Gate Banner
-        banner_data = [[
-            Paragraph(
-                f"<b>⚠️ {data.validation_status_banner.replace('\n', '<br/>')}</b>",
-                banner_style,
-            )
-        ]]
+        banner_data = [
+            [
+                Paragraph(
+                    f"<b>⚠️ {data.validation_status_banner.replace('\n', '<br/>')}</b>",
+                    banner_style,
+                )
+            ]
+        ]
         banner_table = Table(banner_data, colWidths=[540])
         banner_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fef3c7")),
-                ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#d97706")),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("LEFTPADDING", (0, 0), (-1, -1), 8),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fef3c7")),
+                    ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#d97706")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
         )
         elements.append(banner_table)
         elements.append(Spacer(1, 6))
 
         # 3. Executive Commentary Box
         elements.append(Paragraph("<b>PORTFOLIO HEALTH & EXECUTIVE COMMENTARY</b>", section_style))
-        summary_data = [[Paragraph(f"<b>Executive Summary:</b> {data.executive_summary}", body_style)]]
+        summary_data = [
+            [Paragraph(f"<b>Executive Summary:</b> {data.executive_summary}", body_style)]
+        ]
         summary_table = Table(summary_data, colWidths=[540])
         summary_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f1f5f9")),
-                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
-                ("LINELEFT", (0, 0), (0, -1), 3, colors.HexColor("#0284c7")),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("LEFTPADDING", (0, 0), (-1, -1), 8),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f1f5f9")),
+                    ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+                    ("LINELEFT", (0, 0), (0, -1), 3, colors.HexColor("#0284c7")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
         )
         elements.append(summary_table)
         elements.append(Spacer(1, 6))
@@ -573,86 +627,107 @@ class InvestorTearSheetGenerator:
                 f"{data.sharpe_ratio:.2f}",
                 f"{data.max_drawdown_pct:.2f}%",
             ],
-            ["Net of 5 bps costs", "vs Benchmark 12.89%", f"DSR: {data.deflated_sharpe_ratio:.3f}", f"95% VaR: {data.var_95_daily_pct:.2f}%"],
+            [
+                "Net of 5 bps costs",
+                "vs Benchmark 12.89%",
+                f"DSR: {data.deflated_sharpe_ratio:.3f}",
+                f"95% VaR: {data.var_95_daily_pct:.2f}%",
+            ],
         ]
         kpi_table = Table(kpi_matrix, colWidths=[135, 135, 135, 135])
         kpi_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f8fafc")),
-                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
-                ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#64748b")),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 7.5),
-                ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#0f172a")),
-                ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 1), (-1, 1), 12),
-                ("TEXTCOLOR", (0, 2), (-1, 2), colors.HexColor("#64748b")),
-                ("FONTSIZE", (0, 2), (-1, 2), 7),
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f8fafc")),
+                    ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+                    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#64748b")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 7.5),
+                    ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#0f172a")),
+                    ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 1), (-1, 1), 12),
+                    ("TEXTCOLOR", (0, 2), (-1, 2), colors.HexColor("#64748b")),
+                    ("FONTSIZE", (0, 2), (-1, 2), 7),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
         )
         elements.append(kpi_table)
         elements.append(Spacer(1, 6))
 
         # 5. Holdings and Sector Layout
-        elements.append(Paragraph("<b>TOP 10 PORTFOLIO ALLOCATIONS & SECTOR BREAKDOWN</b>", section_style))
-        
+        elements.append(
+            Paragraph("<b>TOP 10 PORTFOLIO ALLOCATIONS & SECTOR BREAKDOWN</b>", section_style)
+        )
+
         holdings_matrix = [["Security / Company", "Sector", "Side", "Weight", "Exposure (INR)"]]
         for h in data.top_holdings[:10]:
-            holdings_matrix.append([
-                h.company_name[:24],
-                h.sector[:18],
-                h.side,
-                f"{h.weight_pct:.2f}%",
-                f"₹{h.market_value_inr:,.0f}",
-            ])
+            holdings_matrix.append(
+                [
+                    h.company_name[:24],
+                    h.sector[:18],
+                    h.side,
+                    f"{h.weight_pct:.2f}%",
+                    f"₹{h.market_value_inr:,.0f}",
+                ]
+            )
 
         holdings_table = Table(holdings_matrix, colWidths=[150, 130, 45, 60, 85])
         holdings_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 7.5),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#334155")),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#f1f5f9")),
-                ("ALIGN", (2, 0), (2, -1), "CENTER"),
-                ("ALIGN", (3, 0), (-1, -1), "RIGHT"),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#334155")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#f1f5f9")),
+                    ("ALIGN", (2, 0), (2, -1), "CENTER"),
+                    ("ALIGN", (3, 0), (-1, -1), "RIGHT"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
         )
         elements.append(holdings_table)
         elements.append(Spacer(1, 6))
 
         # 6. SEBI Compliance Status Box
-        elements.append(Paragraph("<b>SEBI REGULATORY SENTINEL & AUDIT TRAIL STATUS</b>", section_style))
+        elements.append(
+            Paragraph("<b>SEBI REGULATORY SENTINEL & AUDIT TRAIL STATUS</b>", section_style)
+        )
         compliance_matrix = [
             [
                 "SEBI Cat-III Concentration Limit (Max 10%)",
                 "SEBI Cat-III Leverage Limit (Max 200%)",
                 "SHA-256 Cryptographic Audit Chain",
             ],
-            ["PASSED (Max Position 9.81%)", "PASSED (Gross Leverage 1.0x)", "VERIFIED (Tamper-Sealed)"],
+            [
+                "PASSED (Max Position 9.81%)",
+                "PASSED (Gross Leverage 1.0x)",
+                "VERIFIED (Tamper-Sealed)",
+            ],
         ]
         comp_table = Table(compliance_matrix, colWidths=[180, 180, 180])
         comp_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fdf4")),
-                ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#86efac")),
-                ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#bbf7d0")),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 7.5),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#15803d")),
-                ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 1), (-1, 1), 8.5),
-                ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#166534")),
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fdf4")),
+                    ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#86efac")),
+                    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#bbf7d0")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 7.5),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#15803d")),
+                    ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 1), (-1, 1), 8.5),
+                    ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#166534")),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
         )
         elements.append(comp_table)
         elements.append(Spacer(1, 8))

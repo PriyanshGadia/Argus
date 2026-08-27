@@ -1,14 +1,17 @@
-"""WorldQuant BRAIN Alpha Generator and Simulation Client.
+"""WorldQuant BRAIN Alpha Generator, Simulation & Live API Client.
 
 Provides:
 1. Fast quantitative alpha expression builders adhering to WorldQuant BRAIN grammar.
-2. Structured simulation payload generation.
-3. Authenticated REST client for BRAIN API authentication, simulation polling, and submission.
+2. Structured simulation payload generation (FASTEXPR).
+3. Authenticated REST client for WorldQuant BRAIN API authentication, simulation polling, and real metrics extraction.
 """
 
+import time
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
+
+import requests
 
 
 class BRAINRegion(StrEnum):
@@ -76,7 +79,7 @@ CANONICAL_BRAIN_ALPHAS: list[AlphaExpression] = [
     AlphaExpression(
         alpha_id="WQ_ALPHA_01_PV_REVERSAL",
         name="Price-Volume Surge Reversal",
-        code="group_rank(-1.0 * ts_delta(close, 5) * (volume / ts_mean(volume, 20)), subindustry)",
+        code="group_rank(-1.0 * ts_delta(close, 5) * (volume / (ts_mean(volume, 20) + 1e-4)), subindustry)",
         region=BRAINRegion.USA,
         universe=BRAINUniverse.TOP3000,
         decay=4,
@@ -121,14 +124,17 @@ class WorldQuantBrainClient:
 
     def __init__(
         self,
-        api_key: str = "",
-        api_secret: str = "",
         base_url: str = "https://api.worldquantbrain.com",
     ) -> None:
-        self.api_key = api_key
-        self.api_secret = api_secret
-        self.base_url = base_url
-        self.session_token: str | None = None
+        self.base_url = base_url.rstrip("/")
+        self.session = requests.Session()
+        self.session.headers.update(
+            {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept": "application/json",
+            }
+        )
+        self.is_authenticated = False
 
     def get_canonical_alphas(self) -> list[AlphaExpression]:
         """Return the pre-configured institutional starter alphas."""
@@ -138,7 +144,94 @@ class WorldQuantBrainClient:
         """Basic client-side structural validation of fast expression syntax."""
         if not code.strip():
             return False
-        # Check balanced parentheses
         open_count = code.count("(")
         close_count = code.count(")")
         return open_count == close_count
+
+    def authenticate(self, email: str, password: str) -> str:
+        """Authenticate with WorldQuant BRAIN API using basic credentials."""
+        auth_url = f"{self.base_url}/authentication"
+        resp = self.session.post(auth_url, auth=(email, password), timeout=15)
+
+        if resp.status_code in (200, 201):
+            self.is_authenticated = True
+            # Extract token if in JSON or cookies
+            try:
+                data = resp.json()
+                token = (
+                    data.get("token")
+                    or data.get("session_id")
+                    or resp.cookies.get("session")
+                    or "AUTHENTICATED_COOKIE"
+                )
+            except Exception:
+                token = resp.cookies.get("session") or "AUTHENTICATED_COOKIE"
+            return token
+        else:
+            raise PermissionError(
+                f"BRAIN authentication failed with HTTP {resp.status_code}: {resp.text}"
+            )
+
+    def submit_simulation(self, alpha: AlphaExpression) -> str:
+        """Submit a simulation job to WorldQuant BRAIN API."""
+        if not self.is_authenticated:
+            raise PermissionError("Must call authenticate() before submitting simulations.")
+
+        sim_url = f"{self.base_url}/simulations"
+        payload = alpha.to_simulation_payload()
+        resp = self.session.post(sim_url, json=payload, timeout=20)
+
+        if resp.status_code in (200, 201, 202):
+            location = resp.headers.get("Location") or ""
+            try:
+                data = resp.json()
+                sim_id = data.get("id") or (location.split("/")[-1] if location else "JOB_QUEUED")
+            except Exception:
+                sim_id = location.split("/")[-1] if location else "JOB_QUEUED"
+            return sim_id
+        else:
+            raise RuntimeError(f"Simulation submission failed ({resp.status_code}): {resp.text}")
+
+    def poll_simulation(
+        self, sim_id: str, timeout_sec: int = 120, poll_interval: int = 5
+    ) -> dict[str, Any]:
+        """Poll simulation status until completion and extract performance statistics."""
+        if not self.is_authenticated:
+            raise PermissionError("Must call authenticate() before polling simulations.")
+
+        poll_url = f"{self.base_url}/simulations/{sim_id}"
+        start_time = time.time()
+
+        while time.time() - start_time < timeout_sec:
+            resp = self.session.get(poll_url, timeout=15)
+            if resp.status_code == 200:
+                data = resp.json()
+                status = data.get("status", "").upper()
+                if status in ("COMPLETED", "DONE", "FINISHED"):
+                    # Extract alpha metrics
+                    alpha_record = data.get("alpha", {})
+                    metrics = {
+                        "sim_id": sim_id,
+                        "status": "COMPLETED",
+                        "sharpe": alpha_record.get("sharpe") or data.get("sharpe"),
+                        "fitness": alpha_record.get("fitness") or data.get("fitness"),
+                        "turnover": alpha_record.get("turnover") or data.get("turnover"),
+                        "returns": alpha_record.get("returns") or data.get("returns"),
+                        "drawdown": alpha_record.get("drawdown") or data.get("drawdown"),
+                        "long_count": alpha_record.get("longCount"),
+                        "short_count": alpha_record.get("shortCount"),
+                        "raw_response": data,
+                    }
+                    return metrics
+                elif status in ("FAILED", "ERROR"):
+                    raise RuntimeError(
+                        f"Simulation {sim_id} failed on platform: {data.get('message', 'Unknown error')}"
+                    )
+
+            time.sleep(poll_interval)
+
+        return {
+            "sim_id": sim_id,
+            "status": "TIMEOUT",
+            "message": f"Simulation did not finish within {timeout_sec}s",
+        }

@@ -147,7 +147,7 @@ with tab_exec:
         """
         <div style="background:#1e293b; padding:16px; border-radius:8px; border-left:4px solid #3b82f6; margin-bottom:20px;">
             <p style="margin:0; font-size:14px; line-height:1.6; color:#cbd5e1;">
-            <strong>Executive Narrative:</strong> Over the 2023–2026 reporting cycle, the fund executed a disciplined risk-budgeted 
+            <strong>Executive Narrative:</strong> Over the 2023-2026 reporting cycle, the fund executed a disciplined risk-budgeted 
             mandate using Hierarchical Risk Parity (HRP). While broad equities gained +17.5% in a trending bull market, 
             the strategy delivered <strong>volatility compression (5.51% annualized vs 12.89% NIFTY 50)</strong> and capped 
             maximum drawdown at <strong>-8.10%</strong>. Single-entity concentration remains rigorously capped below SEBI's 10% limit.
@@ -161,7 +161,9 @@ with tab_exec:
     with col1:
         st.metric("Annualized Return (Net)", "+1.68%", delta="5 bps friction modeled")
     with col2:
-        st.metric("Annualized Volatility", "5.51%", delta="-7.38% vs Benchmark", delta_color="inverse")
+        st.metric(
+            "Annualized Volatility", "5.51%", delta="-7.38% vs Benchmark", delta_color="inverse"
+        )
     with col3:
         st.metric("Sharpe Ratio (Rf=0%)", "0.31", delta="DSR: 0.388 (N=3)")
     with col4:
@@ -217,16 +219,76 @@ with tab_portfolio:
     )
 
     holdings_data = [
-        {"Symbol": "TCS.NS", "Company": "Tata Consultancy Services", "Sector": "Information Technology", "Weight (%)": 9.81, "Value (INR)": 9810000},
-        {"Symbol": "ITC.NS", "Company": "ITC Limited", "Sector": "Consumer Goods", "Weight (%)": 9.81, "Value (INR)": 9810000},
-        {"Symbol": "HINDUNILVR.NS", "Company": "Hindustan Unilever Ltd", "Sector": "Consumer Goods", "Weight (%)": 9.81, "Value (INR)": 9810000},
-        {"Symbol": "SUNPHARMA.NS", "Company": "Sun Pharmaceutical Ind.", "Sector": "Healthcare", "Weight (%)": 8.34, "Value (INR)": 8340000},
-        {"Symbol": "BHARTIARTL.NS", "Company": "Bharti Airtel Limited", "Sector": "Telecommunications", "Weight (%)": 7.26, "Value (INR)": 7260000},
-        {"Symbol": "HDFCBANK.NS", "Company": "HDFC Bank Limited", "Sector": "Financial Services", "Weight (%)": 7.19, "Value (INR)": 7190000},
-        {"Symbol": "INFY.NS", "Company": "Infosys Limited", "Sector": "Information Technology", "Weight (%)": 7.15, "Value (INR)": 7150000},
-        {"Symbol": "KOTAKBANK.NS", "Company": "Kotak Mahindra Bank", "Sector": "Financial Services", "Weight (%)": 6.39, "Value (INR)": 6390000},
-        {"Symbol": "RELIANCE.NS", "Company": "Reliance Industries Ltd", "Sector": "Energy / Oil & Gas", "Weight (%)": 6.13, "Value (INR)": 6130000},
-        {"Symbol": "LT.NS", "Company": "Larsen & Toubro Limited", "Sector": "Infrastructure", "Weight (%)": 6.11, "Value (INR)": 6110000},
+        {
+            "Symbol": "TCS.NS",
+            "Company": "Tata Consultancy Services",
+            "Sector": "Information Technology",
+            "Weight (%)": 9.81,
+            "Value (INR)": 9810000,
+        },
+        {
+            "Symbol": "ITC.NS",
+            "Company": "ITC Limited",
+            "Sector": "Consumer Goods",
+            "Weight (%)": 9.81,
+            "Value (INR)": 9810000,
+        },
+        {
+            "Symbol": "HINDUNILVR.NS",
+            "Company": "Hindustan Unilever Ltd",
+            "Sector": "Consumer Goods",
+            "Weight (%)": 9.81,
+            "Value (INR)": 9810000,
+        },
+        {
+            "Symbol": "SUNPHARMA.NS",
+            "Company": "Sun Pharmaceutical Ind.",
+            "Sector": "Healthcare",
+            "Weight (%)": 8.34,
+            "Value (INR)": 8340000,
+        },
+        {
+            "Symbol": "BHARTIARTL.NS",
+            "Company": "Bharti Airtel Limited",
+            "Sector": "Telecommunications",
+            "Weight (%)": 7.26,
+            "Value (INR)": 7260000,
+        },
+        {
+            "Symbol": "HDFCBANK.NS",
+            "Company": "HDFC Bank Limited",
+            "Sector": "Financial Services",
+            "Weight (%)": 7.19,
+            "Value (INR)": 7190000,
+        },
+        {
+            "Symbol": "INFY.NS",
+            "Company": "Infosys Limited",
+            "Sector": "Information Technology",
+            "Weight (%)": 7.15,
+            "Value (INR)": 7150000,
+        },
+        {
+            "Symbol": "KOTAKBANK.NS",
+            "Company": "Kotak Mahindra Bank",
+            "Sector": "Financial Services",
+            "Weight (%)": 6.39,
+            "Value (INR)": 6390000,
+        },
+        {
+            "Symbol": "RELIANCE.NS",
+            "Company": "Reliance Industries Ltd",
+            "Sector": "Energy / Oil & Gas",
+            "Weight (%)": 6.13,
+            "Value (INR)": 6130000,
+        },
+        {
+            "Symbol": "LT.NS",
+            "Company": "Larsen & Toubro Limited",
+            "Sector": "Infrastructure",
+            "Weight (%)": 6.11,
+            "Value (INR)": 6110000,
+        },
     ]
     df_holdings = pd.DataFrame(holdings_data)
 
@@ -343,7 +405,9 @@ with tab_compliance:
 # --------------------------------------------------------------------------------------
 with tab_research:
     st.subheader("Automated Institutional 4-Pillar Equity Research Note Hub")
-    st.caption("Grounded in verified accounting metrics, valuation bands, catalysts, and regulatory risk pillars.")
+    st.caption(
+        "Grounded in verified accounting metrics, valuation bands, catalysts, and regulatory risk pillars."
+    )
 
     research_gen = EquityResearchNoteGenerator(use_online_yfinance=False)
 
@@ -358,12 +422,16 @@ with tab_research:
         except Exception:
             cached_tickers = []
 
-    available_tickers = cached_tickers if cached_tickers else list(CURATED_FUNDAMENTAL_CATALOG.keys())
+    available_tickers = (
+        cached_tickers if cached_tickers else list(CURATED_FUNDAMENTAL_CATALOG.keys())
+    )
 
     selected_ticker = st.selectbox(
         "Select Constituent Equity for Research Note:",
         options=available_tickers,
-        format_func=lambda x: f"{x} — {research_gen.cached_metrics.get(x, {}).get('company_name', CURATED_FUNDAMENTAL_CATALOG.get(x, {}).get('name', x))}",
+        format_func=lambda x: (
+            f"{x} — {research_gen.cached_metrics.get(x, {}).get('company_name', CURATED_FUNDAMENTAL_CATALOG.get(x, {}).get('name', x))}"
+        ),
     )
 
     if selected_ticker:

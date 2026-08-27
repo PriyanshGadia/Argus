@@ -1,6 +1,6 @@
 """WorldQuant BRAIN Institutional Alpha Submission CLI.
 
-Validates, formats, and submits canonical alpha expressions to WorldQuant BRAIN.
+Validates, formats, and executes alpha simulations on WorldQuant BRAIN.
 Adheres to AGENTS.md Section 0 & 8 (secure credential handling, audit logging).
 """
 
@@ -8,15 +8,19 @@ import argparse
 import json
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from argus_alpha.submission.wq_brain import WorldQuantBrainClient
 
 
 def run_brain_submission_pipeline(
-    dry_run: bool = True, export_dir: str = "docs/brain_submissions"
+    email: str | None = None,
+    password: str | None = None,
+    export_dir: str = "docs/brain_submissions",
 ) -> None:
-    """Execute syntax validation, payload generation, and submission for BRAIN alphas."""
+    """Execute syntax validation, payload generation, and simulation for BRAIN alphas."""
     print("=" * 80)
     print("ARGUS ALPHA: WORLDQUANT BRAIN ALPHA SUBMISSION PIPELINE")
     print("=" * 80)
@@ -74,39 +78,70 @@ def run_brain_submission_pipeline(
         print("\n[FAILED] One or more alphas failed syntax validation.")
         sys.exit(1)
 
-    if dry_run:
-        print(
-            "\n[SUCCESS] Dry run complete! All 4 alphas validated and exported for BRAIN simulation."
-        )
-        print(
-            "To submit live, provide credentials via environment variables WQ_BRAIN_EMAIL and WQ_BRAIN_PASSWORD."
-        )
-        return
-
-    # Live submission path
-    email = os.getenv("WQ_BRAIN_EMAIL")
-    password = os.getenv("WQ_BRAIN_PASSWORD")
+    # Check for credentials
+    email = email or os.getenv("WQ_BRAIN_EMAIL")
+    password = password or os.getenv("WQ_BRAIN_PASSWORD")
 
     if not email or not password:
-        print("\n[INFO] WQ_BRAIN_EMAIL or WQ_BRAIN_PASSWORD not found in environment.")
-        print("Dry run completed safely without external network calls.")
+        print("\n" + "=" * 80)
+        print("[INFO] [DRY-RUN / PAYLOAD READY MODE]")
+        print("=" * 80)
+        print("All 4 alpha payloads have been validated and exported to docs/brain_submissions/.")
+        print("\nTo submit live to WorldQuant BRAIN and retrieve real simulation scores:")
+        print("  1. Set environment variables:")
+        print("       $env:WQ_BRAIN_EMAIL = 'your_email@domain.com'")
+        print("       $env:WQ_BRAIN_PASSWORD = 'your_password'")
+        print("  2. Re-run this script with:")
+        print("       uv run python scripts/submit_brain_alphas.py --live")
+        print("  Or provide inline arguments:")
+        print(
+            "       uv run python scripts/submit_brain_alphas.py --email <user> --password <pass>"
+        )
         return
 
-    print("\nAuthenticating with WorldQuant BRAIN API...")
+    print("\n" + "=" * 80)
+    print("[LIVE] [LIVE SIMULATION MODE] Authenticating with WorldQuant BRAIN...")
+    print("=" * 80)
+
+    results_record: dict[str, Any] = {
+        "timestamp_utc": datetime.now(UTC).isoformat(),
+        "account_email": email[:3] + "***@" + email.split("@")[-1] if "@" in email else "***",
+        "simulations": [],
+    }
+
     try:
         token = client.authenticate(email, password)
-        print(f"[OK] Authenticated successfully. Session token: {token[:8]}***")
+        print(f"[OK] Authenticated successfully. Session token: {token[:8]}***\n")
 
-        for alpha in alphas:
-            print(f"Submitting simulation for {alpha.alpha_id}...")
+        for i, alpha in enumerate(alphas, start=1):
+            print(f"[{i}/{len(alphas)}] Submitting live simulation for {alpha.alpha_id}...")
             sim_id = client.submit_simulation(alpha)
-            print(f"  Simulation job queued. ID: {sim_id}")
+            print(f"  [OK] Job queued (Simulation ID: {sim_id}). Polling results...")
 
-        print("\n[SUCCESS] All alphas submitted to WorldQuant BRAIN platform.")
+            metrics = client.poll_simulation(sim_id, timeout_sec=90, poll_interval=5)
+            print(f"  [RESULT] Status: {metrics.get('status')}")
+            if metrics.get("sharpe") is not None:
+                print(
+                    f"           Sharpe: {metrics.get('sharpe')} | Fitness: {metrics.get('fitness')} | Turnover: {metrics.get('turnover')}"
+                )
+
+            results_record["simulations"].append(
+                {
+                    "alpha_id": alpha.alpha_id,
+                    "name": alpha.name,
+                    "metrics": metrics,
+                }
+            )
+
+        # Save live simulation results
+        results_file = export_path / "simulation_results.json"
+        with open(results_file, "w", encoding="utf-8") as f:
+            json.dump(results_record, f, indent=2)
+        print(f"\n[SUCCESS] Live simulation results saved to: {results_file}")
+
     except Exception as exc:
-        print(
-            f"[WARN] Live submission encountered an error (offline or invalid credentials): {exc}"
-        )
+        print(f"\n[ERROR] Live BRAIN submission failed: {exc}")
+        print("Ensure valid BRAIN platform credentials with active simulation quota.")
 
 
 if __name__ == "__main__":
@@ -116,6 +151,8 @@ if __name__ == "__main__":
         action="store_true",
         help="Submit live to WorldQuant BRAIN API using credentials from environment",
     )
+    parser.add_argument("--email", type=str, default=None, help="WorldQuant BRAIN login email")
+    parser.add_argument("--password", type=str, default=None, help="WorldQuant BRAIN password")
     parser.add_argument(
         "--export-dir",
         type=str,
@@ -124,4 +161,8 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    run_brain_submission_pipeline(dry_run=not args.live, export_dir=args.export_dir)
+    run_brain_submission_pipeline(
+        email=args.email,
+        password=args.password,
+        export_dir=args.export_dir,
+    )

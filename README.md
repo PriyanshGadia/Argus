@@ -60,6 +60,9 @@ In accordance with [`AGENTS.md`](AGENTS.md) Section 4 (*Anti-Overfitting & Backt
 > **No quantitative strategy or machine learning model has yet cleared the institutional capital allocation gate ($PBO < 0.30, DSR \ge 0.95$).**  
 > Rather than fabricate synthetic curve-fits, Argus transparently documents this negative/inconclusive finding: over the 2023–2026 secular bull market (+17.5% beta), market-neutral short legs suffered severe drag across classical factors and deep learning models alike. However, **Rough Volatility & Path Signatures demonstrated massive risk compression (volatility reduced from 12.89% to 5.51%, max drawdown capped at -8.10%)**.
 
+> [!NOTE]
+> **Trial-Count & Multi-Testing Disclosure:** All reported Deflated Sharpe Ratios ($DSR$) incorporate rigorous multiple-testing corrections across the exact total configuration count tested ($N=50$ for RSMG-Net, $N=3$ for RSMG-Lite, $N=5$ for canonical baselines, $N=1$ for Buy & Hold). No unadjusted single-run backtest results are presented.
+
 ---
 
 ## 🛡️ Argus Sentinel — RegTech & Investor Communication
