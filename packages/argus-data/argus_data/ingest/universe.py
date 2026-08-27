@@ -85,6 +85,10 @@ CRYPTO_UNIVERSE: list[UniverseAsset] = [
     UniverseAsset("LINK-USD", "Chainlink", "Oracles", exchange="CRYPTO", currency="USD"),
 ]
 
+# Constituent ticker symbol lists for fast lookup
+NIFTY_50_SYMBOLS: list[str] = [a.symbol for a in NIFTY_50_UNIVERSE]
+CRYPTO_SYMBOLS: list[str] = [a.symbol for a in CRYPTO_UNIVERSE]
+
 
 def get_universe(name: str = "NIFTY_50") -> list[UniverseAsset]:
     """Retrieve catalog of assets for a named universe.

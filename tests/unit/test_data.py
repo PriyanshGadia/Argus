@@ -397,3 +397,36 @@ class TestUniverse:
 
         cross_asset = get_universe("CROSS_ASSET")
         assert len(cross_asset) == 14
+
+
+class TestDataIntegrityAudit:
+    """Tests for Data Integrity Audit protocol."""
+
+    def test_audit_single_ticker_mock(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Audit should catch insufficient bars or large gaps."""
+        from scripts.audit_data_integrity import audit_single_ticker
+
+        # Mock yf.Ticker
+        class MockTicker:
+            def __init__(self, symbol: str) -> None:
+                self.symbol = symbol
+
+            def history(self, **kwargs: object) -> pd.DataFrame:
+                dates = pd.date_range("2022-01-01", periods=1500, freq="B")
+                prices = 100.0 * np.exp(np.cumsum(np.random.normal(0.0005, 0.01, 1500)))
+                return pd.DataFrame(
+                    {
+                        "Open": prices,
+                        "High": prices * 1.01,
+                        "Low": prices * 0.99,
+                        "Close": prices,
+                        "Volume": np.random.randint(1000, 100000, 1500),
+                    },
+                    index=dates,
+                )
+
+        monkeypatch.setattr("yfinance.Ticker", MockTicker)
+        res, _ = audit_single_ticker("TEST_PASS.NS")
+        assert res.status == "PASS"
+        assert res.bars_count == 1500
+        assert res.split_anomaly_count == 0

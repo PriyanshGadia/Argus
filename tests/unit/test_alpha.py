@@ -23,6 +23,51 @@ def trending_price_series() -> pd.Series:
     return pd.Series(prices, index=dates, name="TRENDING_PRICE")
 
 
+class TestCanonicalBaselines:
+    """Tests for canonical textbook quantitative baselines."""
+
+    @pytest.fixture
+    def synthetic_cross_section_df(self) -> pd.DataFrame:
+        """Create a synthetic multi-asset price matrix."""
+        np.random.seed(42)
+        n = 350
+        dates = pd.date_range("2023-01-01", periods=n, freq="B")
+        prices = {}
+        for s in ["ASSET_1", "ASSET_2", "ASSET_3", "ASSET_4", "ASSET_5"]:
+            drift = np.random.uniform(-0.0005, 0.001)
+            rets = np.random.normal(drift, 0.015, n)
+            prices[s] = 100.0 * np.exp(np.cumsum(rets))
+        return pd.DataFrame(prices, index=dates)
+
+    def test_cross_sectional_momentum(self, synthetic_cross_section_df: pd.DataFrame) -> None:
+        """12-1M Momentum should generate dollar-neutral positions."""
+        from argus_alpha.baselines.canonical import backtest_cross_sectional_momentum
+
+        res = backtest_cross_sectional_momentum(
+            synthetic_cross_section_df, lookback_long=100, skip_recent=10
+        )
+        assert len(res.daily_returns) > 50
+        assert res.weights_df.shape[1] == 5
+        # Dollar-neutral weights sum close to 0
+        w_sums = res.weights_df.sum(axis=1)
+        assert np.allclose(w_sums, 0.0, atol=1e-5)
+
+    def test_short_term_reversal(self, synthetic_cross_section_df: pd.DataFrame) -> None:
+        """Short-term reversal should trade contrarian positions."""
+        from argus_alpha.baselines.canonical import backtest_short_term_reversal
+
+        res = backtest_short_term_reversal(synthetic_cross_section_df, lookback_days=5)
+        assert len(res.daily_returns) > 200
+        assert res.annualized_volatility > 0.0
+
+    def test_low_volatility_anomaly(self, synthetic_cross_section_df: pd.DataFrame) -> None:
+        """Low-volatility anomaly should generate valid return series."""
+        from argus_alpha.baselines.canonical import backtest_low_volatility_anomaly
+
+        res = backtest_low_volatility_anomaly(synthetic_cross_section_df, vol_lookback=30)
+        assert len(res.daily_returns) > 200
+
+
 class TestTSMOM:
     """Tests for Time Series Momentum baseline."""
 
@@ -397,3 +442,41 @@ class TestOfflineEvaluator:
         assert r.annualized_volatility > 0.0
         assert 0.0 <= r.pbo <= 1.0
         assert r.n_trials == 10
+
+    def test_offline_evaluator_dynamic_n_trials_from_card(self, tmp_path: Path) -> None:
+        """Evaluator should dynamically extract exact trial count N from experiment card."""
+        import json
+
+        from scripts.evaluate_oos_predictions import evaluate_predictions_artifact
+
+        run_dir = tmp_path / "test_run"
+        run_dir.mkdir()
+
+        # Create experiment card specifying exact N=12
+        card = {
+            "run_id": "TEST_CARD_01",
+            "n_assets": 50,
+            "rsmg_lite": {"n_trials": 12, "sharpe": 0.5},
+            "rsmg_net": {"n_trials": 4, "sharpe": 0.3},
+        }
+        with open(run_dir / "experiment_card.json", "w") as f:
+            json.dump(card, f)
+
+        # Create dummy candidate CSV
+        dates = pd.date_range("2024-01-01", periods=100, freq="D")
+        cand_df = pd.DataFrame({"composite": np.random.normal(0.0005, 0.01, 100)}, index=dates)
+        cand_df.to_csv(run_dir / "rsmg_lite_candidate_returns.csv")
+
+        # Create dummy net series
+        net_df = pd.DataFrame({"net_ret": np.random.normal(0.0003, 0.01, 100)}, index=dates)
+        net_df.to_csv(run_dir / "rsmg_net_oos_returns.csv")
+
+        # Evaluate without specifying trials (default CLI is 20, but card should override to 12 and 4)
+        results = evaluate_predictions_artifact(str(run_dir), n_trials=20)
+        assert len(results) == 2
+        lite_res = results[0]
+        net_res = results[1]
+        assert lite_res.n_trials == 12
+        assert "N=12" in lite_res.strategy_name
+        assert net_res.n_trials == 4
+        assert "N=4" in net_res.strategy_name

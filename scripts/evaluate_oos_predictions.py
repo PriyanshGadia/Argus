@@ -40,12 +40,33 @@ def evaluate_predictions_artifact(
         pred_file = path / "rsmg_net_oos_predictions.csv"
         net_ret_file = path / "rsmg_net_oos_returns.csv"
 
+        lite_trials = n_trials
+        net_trials = n_trials
+
         if card_file.exists():
             with open(card_file, encoding="utf-8") as f:
                 card = json.load(f)
             print(
-                f"Loaded Experiment Card: {card.get('run_id')} (Universe: {card.get('universe')})"
+                f"Loaded Experiment Card: {card.get('run_id')} (Assets: {card.get('n_assets', 'N/A')})"
             )
+            # Extract trial counts from card if available
+            if (
+                "rsmg_lite" in card
+                and isinstance(card["rsmg_lite"], dict)
+                and "n_trials" in card["rsmg_lite"]
+            ):
+                lite_trials = int(card["rsmg_lite"]["n_trials"])
+            elif "n_trials" in card:
+                lite_trials = int(card["n_trials"])
+
+            if (
+                "rsmg_net" in card
+                and isinstance(card["rsmg_net"], dict)
+                and "n_trials" in card["rsmg_net"]
+            ):
+                net_trials = int(card["rsmg_net"]["n_trials"])
+            elif "rsmg_net_trials" in card:
+                net_trials = int(card["rsmg_net_trials"])
 
         # Load and evaluate candidate matrix if present
         if cand_file.exists():
@@ -53,10 +74,14 @@ def evaluate_predictions_artifact(
             primary_series = (
                 cand_df["composite"] if "composite" in cand_df.columns else cand_df.iloc[:, 0]
             )
+            # If multi-column candidate matrix present and trial count not explicitly set in card, use column count
+            if not card_file.exists() and len(cand_df.columns) > 1:
+                lite_trials = len(cand_df.columns)
+
             lite_res = suite.evaluate_returns_series(
-                strategy_name=f"RSMG-Lite (GBDT on Signatures, N={n_trials})",
+                strategy_name=f"RSMG-Lite (GBDT on Signatures, N={lite_trials})",
                 returns=primary_series,
-                n_trials=n_trials,
+                n_trials=lite_trials,
                 candidate_returns_matrix=cand_df,
             )
             results.append(lite_res)
@@ -64,12 +89,27 @@ def evaluate_predictions_artifact(
         # Load and evaluate direct neural returns if present
         if net_ret_file.exists():
             net_series_df = pd.read_csv(net_ret_file, index_col=0, parse_dates=True)
-            net_series = net_series_df.iloc[:, 0]
-            net_res = suite.evaluate_returns_series(
-                strategy_name=f"RSMG-Net (Compact GPU Neural Model, N={n_trials})",
-                returns=net_series,
-                n_trials=n_trials,
-            )
+            if len(net_series_df.columns) > 1:
+                if not card_file.exists():
+                    net_trials = len(net_series_df.columns)
+                primary_net = (
+                    net_series_df["composite"]
+                    if "composite" in net_series_df.columns
+                    else net_series_df.iloc[:, 0]
+                )
+                net_res = suite.evaluate_returns_series(
+                    strategy_name=f"RSMG-Net (Compact GPU Neural Model, N={net_trials})",
+                    returns=primary_net,
+                    n_trials=net_trials,
+                    candidate_returns_matrix=net_series_df,
+                )
+            else:
+                net_series = net_series_df.iloc[:, 0]
+                net_res = suite.evaluate_returns_series(
+                    strategy_name=f"RSMG-Net (Compact GPU Neural Model, N={net_trials})",
+                    returns=net_series,
+                    n_trials=net_trials,
+                )
             results.append(net_res)
         elif pred_file.exists():
             pred_df = pd.read_csv(pred_file)
@@ -81,9 +121,9 @@ def evaluate_predictions_artifact(
                 pred_df["pnl"] = pred_df["weight"] * pred_df["forward_ret"]
                 daily_pnl = pred_df.groupby("timestamp")["pnl"].sum()
                 net_res = suite.evaluate_returns_series(
-                    strategy_name=f"RSMG-Net (Deep Neural Composite, N={n_trials})",
+                    strategy_name=f"RSMG-Net (Deep Neural Composite, N={net_trials})",
                     returns=daily_pnl,
-                    n_trials=n_trials,
+                    n_trials=net_trials,
                 )
                 results.append(net_res)
 

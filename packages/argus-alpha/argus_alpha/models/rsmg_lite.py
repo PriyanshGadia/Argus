@@ -58,24 +58,26 @@ def get_feature_family_mapping(base_feature_names: list[str]) -> dict[str, str]:
 
 def extract_tabular_features(
     data: ProcessedCrossSection,
-    base_names: list[str] | None = None,
+    streamline_features: bool = False,
 ) -> tuple[np.ndarray, list[str]]:
-    """Flatten 4D spatial-temporal tensor into a 2D tabular feature matrix per (sample, asset).
+    """Flatten 4D spatial-temporal tensor into a tabular feature matrix for tree models.
 
     Args:
-        data: ProcessedCrossSection with features of shape (B, N, T, F).
-        base_names: Optional list of base feature names.
+        data: ProcessedCrossSection containing (B, N, T, F) features.
+        streamline_features: If True, filters strictly to high-attribution families
+                             (Rough Volatility/Hurst + Fractional Differencing).
 
     Returns:
-        Tuple of (2D numpy array of shape (B * N, num_tabular_features), feature_names list).
+        Tuple of (tabular_matrix of shape (B*N, num_features), feature_names).
     """
     feats_4d = data.features.cpu().numpy()  # (B, N, T, F)
     n_samples, n_assets, _seq_len, n_features = feats_4d.shape
 
-    if base_names is None or len(base_names) != n_features:
+    if len(data.feature_names) == n_features:
+        base_names = list(data.feature_names)
+    else:
         base_names = [
             "log_ret",
-            "volume_change",
             "ffd",
             "realized_vol",
             "rolling_hurst",
@@ -110,6 +112,17 @@ def extract_tabular_features(
         + [f"{b}_delta" for b in base_names]
         + [f"{b}_cs_rank" for b in base_names]
     )
+
+    if streamline_features:
+        # Keep only high-signal families: Hurst, Rough Vol, FFD, Spread
+        keep_indices = [
+            i
+            for i, name in enumerate(feature_names)
+            if any(k in name.lower() for k in ["hurst", "rough", "realized_vol", "ffd", "spread"])
+        ]
+        if len(keep_indices) > 0:
+            tabular_matrix = tabular_matrix[:, keep_indices]
+            feature_names = [feature_names[i] for i in keep_indices]
 
     return tabular_matrix, feature_names
 
